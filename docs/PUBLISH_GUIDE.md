@@ -60,18 +60,16 @@
 
 ### 2.2 把本地仓库推上去
 
-仓库已经在本机初始化并完成首次提交（`git init` + `git commit`），你只需要加远程地址并推送。在 cmd 或 PowerShell 里：
+仓库已经在本机初始化、完成提交，提交身份已设为 `Zaozao-zao <wangzaozao222@qq.com>`，并且已经绑定好远程地址 `https://github.com/Zaozao-zao/ColonyTaskList.git`。建好空仓库后，在 cmd 或 PowerShell 里直接推送即可：
 
 ```bat
 cd /d D:\SteamLibrary\Mod\ColonyTaskList
 git log --oneline
-git remote add origin https://github.com/<你的GitHub用户名>/ColonyTaskList.git
-git branch -M main
 git push -u origin main
 ```
 
-> 把 `<你的GitHub用户名>` 换成你自己的（例如 `https://github.com/Zaozaozao/ColonyTaskList.git`）。
-> 如果第 3 行提示 `remote origin already exists`，说明之前加过，改用：`git remote set-url origin https://github.com/<用户名>/ColonyTaskList.git`。
+> 弹窗要求登录时：用户名填 `Zaozao-zao`，密码处粘贴 Personal Access Token（见下方“关于密码”）。
+> 如果以后仓库改名/改用户名：`git remote set-url origin https://github.com/<用户名>/<仓库名>.git`。
 
 **关于密码**：GitHub 早已不允许用账号密码做 git 推送。推送时如果弹出登录框或要求密码，用 **Personal Access Token（PAT）** 当密码：
 1. GitHub 网页右上角头像 → **Settings** → 左侧最下 **Developer settings** → **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**；
@@ -127,5 +125,4 @@ git push
 - 封面合成脚本是 `tools\make-preview.ps1`（PowerShell 5.1 + System.Drawing，脚本必须保持 UTF-8 **带 BOM**，否则中文会乱码）；旧 512×512 封面已归档为 `docs\preview-legacy-512.png`。
 - `tools\upload-prep.cmd` 只做两件事：把工坊描述放进剪贴板、打开相关文件夹，不会上传任何东西。
 - `.gitignore` 已忽略 `build/`、`release/`、`*.zip`：源码进仓库，成品走 Release 附件。
-- 提交历史里包含你的作者信息（当前本机 git 配置为 `Zaozaozao <18168926320@163.com>`），如不想公开邮箱，先在仓库目录执行  
-  `git config user.email "你的GitHub noreply 邮箱"`，再重置首次提交作者：`git commit --amend --reset-author --no-edit`。
+- 本仓库（`D:\SteamLibrary\Mod\ColonyTaskList`）已把 git 身份统一为 `Zaozao-zao <wangzaozao222@qq.com>`（包括此前的本地提交，作者/提交者都已是这个身份），可直接推送；其他目录不受影响。
