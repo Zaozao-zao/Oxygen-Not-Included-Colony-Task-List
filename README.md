@@ -1,4 +1,4 @@
-# 任务列表 · Colony Task List
+# 缺氧：任务列表 | Oxygen Not Included: Colony Task List
 
 把殖民地的活儿摊开来看。 | See every colony chore at a glance.
 
@@ -7,7 +7,7 @@
 > 适用：Windows Steam 版《缺氧》Oxygen Not Included（本体与《眼冒金星》均可，单机模式）。  
 > **不写存档、不改玩法数值、不参与模拟**——删掉模组即完全恢复原样。
 
-![任务列表 · Colony Task List 封面](preview.png)
+![缺氧：任务列表 | Oxygen Not Included: Colony Task List 封面](preview.png)
 
 ## 有趣的简介
 
@@ -74,7 +74,7 @@
 
 ### 方式一：Steam 创意工坊（推荐）
 
-在创意工坊搜索「任务列表 · Colony Task List」并订阅，然后启动游戏 → 主菜单「模组」→ 勾选启用 → 读档（若提示需要重启则重启一次）。
+在创意工坊搜索「缺氧：任务列表 | Oxygen Not Included: Colony Task List」并订阅，然后启动游戏 → 主菜单「模组」→ 勾选启用 → 读档（若提示需要重启则重启一次）。
 
 ### 方式二：手动安装
 
@@ -82,7 +82,7 @@
 2. 把整个 `ColonyTaskList` 文件夹放到  
    `文档\Klei\OxygenNotIncluded\mods\Local\`  
    确保该文件夹里**直接**能看到 `ColonyTaskList.dll`、`mod.yaml`、`mod_info.yaml`；
-3. 启动游戏 → 主菜单「模组」→ 勾选「任务列表 · Colony Task List」（若提示重启则重启一次）→ 读档。
+3. 启动游戏 → 主菜单「模组」→ 勾选「缺氧：任务列表 | Oxygen Not Included: Colony Task List」（若提示重启则重启一次）→ 读档。
 
 ### 环境说明
 
@@ -217,7 +217,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
 ## English
 
-**Colony Task List** is a client-side UI mod for *Oxygen Not Included* (single-player). It adds a translucent floating panel that lists your colony's tasks sorted by priority (1–9), shows each task as **Active**, **Next**, or **Blocked** (with a clear reason: unreachable, invalid / conditions unmet, no permitted worker, no duplicant), folds identical task types into clickable groups (`▶ Dig ×5`), lists resting duplicants by name only, highlights the row under the cursor, and jumps the camera when you click a task row or a resting duplicant's name.
+**Colony Task List** (`缺氧：任务列表`) is a client-side UI mod for *Oxygen Not Included* (single-player). It adds a translucent floating panel that lists your colony's tasks sorted by priority (1–9), shows each task as **Active**, **Next**, or **Blocked** (with a clear reason: unreachable, invalid / conditions unmet, no permitted worker, no duplicant), folds identical task types into clickable groups (`▶ Dig ×5`), lists resting duplicants by name only, highlights the row under the cursor, and jumps the camera when you click a task row or a resting duplicant's name.
 
 - **Toggle**: `Ctrl+T` (a small button appears on the left when hidden); drag the title bar to move the panel; click `▼ / ▶` to collapse the whole panel.
 - **No side effects**: reads public game data only — it does not write saves, change gameplay values, or participate in simulation. Single-player only; not tested with multiplayer mods.

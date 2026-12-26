@@ -6,6 +6,7 @@
 
 - **修复**：`TaskListOverlay` 的 `restList` 字段初始化仍是 `new List<string>()`，导致编译错误 `CS0029`；已改为 `new List<RestEntry>()`。
 - **文档**：新增 1600×900 创意工坊封面（由最新实机截图合成）、`CHANGELOG.md`、重写 README（双语标题 / 截图 / 仓库说明 / 免责声明）。
+- **标题**：模组名改为中英双语含游戏名 `缺氧：任务列表 | Oxygen Not Included: Colony Task List`（清单 / 封面 / README / 工坊文案同步）；封面上方眉标加入「《缺氧》」。
 
 ## v1.0.6 — 2026-12-26
 

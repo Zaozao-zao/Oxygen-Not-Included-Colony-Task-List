@@ -10,7 +10,7 @@ if errorlevel 1 (
 )
 echo.
 echo Fill in the Upload Mod form in Oxygen Not Included:
-echo   Mod name    : Colony Task List (任务列表 · Colony Task List)
+echo   Mod name    : Oxygen Not Included: Colony Task List (bilingual title, see README)
 echo   Description : already in your clipboard
 echo   Preview     : %~dp0..\preview.png   (1600x900)
 echo   Version     : 1.0.7

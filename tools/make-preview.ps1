@@ -118,7 +118,7 @@ $ap = New-Object System.Drawing.Pen($amber, 2.0)
 $g.DrawLine($ap, [single]$left, [single]100, [single]($left + 34), [single]100)
 $ab.Dispose(); $ap.Dispose()
 $eb = New-Object System.Drawing.SolidBrush($amberD)
-Draw-Text 'OXYGEN NOT INCLUDED  ·  单机模式模组' $eyebrowFont $eb ($left + 48) 88
+Draw-Text '《缺氧》OXYGEN NOT INCLUDED  ·  单机模式模组' $eyebrowFont $eb ($left + 48) 88
 $eb.Dispose(); $eyebrowFont.Dispose()
 
 # main title
@@ -201,9 +201,9 @@ $fb.Dispose(); $featFont.Dispose()
 $g.DrawLine((New-Object System.Drawing.Pen((New-Color 255 255 255 24), 1.0)), [single]$left, [single]812, [single]($cardX - 70), [single]812) | Out-Null
 $footFont = New-Object System.Drawing.Font('Microsoft YaHei', 19, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
 $f1 = New-Object System.Drawing.SolidBrush($muted)
-Draw-Text 'Steam 创意工坊  ·  搜索「任务列表 · Colony Task List」' $footFont $f1 $left 834
+Draw-Text 'Steam 创意工坊  ·  搜索「缺氧：任务列表」' $footFont $f1 $left 834
 $f1.Dispose()
-$tag = 'v1.0.7   ·   不写存档   ·   中 / 英文界面'
+$tag = 'Oxygen Not Included   ·   v1.0.7   ·   不写存档'
 $ts = $g.MeasureString($tag, $footFont)
 $f2 = New-Object System.Drawing.SolidBrush((New-Color 132 148 162))
 Draw-Text $tag $footFont $f2 (($cardX - 70) - $ts.Width) 834
