@@ -103,10 +103,7 @@ git push -u origin main
 4. **描述**：可以复制 README 的「更新日志」中 1.0.7 以上各条。
 5. **Attach binaries**：把 `D:\SteamLibrary\Mod\ColonyTaskList\release\ColonyTaskList-v1.0.7.zip` 拖进上传框。
 6. 点 **Publish release**。
-7. 把链接互相补上：
-   - `README.md` 第 5 行的 `https://steamcommunity.com/sharedfiles/filedetails/?id=REPLACE_WITH_WORKSHOP_ID` → 替换成真实的创意工坊物品链接（`?id=数字`）；
-   - `docs\workshop-description.txt` 末尾的 `GitHub（把仓库链接贴在这里）` → 替换成 `https://github.com/<你的用户名>/ColonyTaskList`；
-   - 若工坊页面描述框支持重新编辑，也可以顺手把 GitHub 链接补进已上传的物品描述。
+7. 链接已回填完成（v1.0.7）：工坊物品 `https://steamcommunity.com/sharedfiles/filedetails/?id=3863500315`（visibility=0 公开）已写入 `README.md` 顶栏与安装段；`docs\workshop-description.txt` 末尾已写入 GitHub 仓库地址 `https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List`。以后若新建工坊条目或更换仓库地址，再改这两处并提交推送。
 8. 提交并推送：
 
 ```bat

@@ -52,5 +52,5 @@
 
 【版本与反馈】
 当前版本：1.0.7 ｜ 联机协议：不适用（单机）｜ 适用：Windows Steam 版《缺氧》
-更新日志与源码：GitHub（把仓库链接贴在这里）
+更新日志与源码：https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List
 问题反馈：欢迎在 GitHub Issues 或创意工坊留言，附上 Player.log 中 [ColonyTaskList] 相关行。

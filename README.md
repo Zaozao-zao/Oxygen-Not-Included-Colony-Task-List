@@ -2,7 +2,7 @@
 
 把殖民地的活儿摊开来看。 | See every colony chore at a glance.
 
-[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=REPLACE_WITH_WORKSHOP_ID) · [下载最新版](../../releases) · [从源码构建](#从源码构建--building-from-source) · [常见问题](#常见问题faq--faq) · [English](#english)
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3863500315) · [下载最新版](../../releases) · [从源码构建](#从源码构建--building-from-source) · [常见问题](#常见问题faq--faq) · [English](#english)
 
 > 适用：Windows Steam 版《缺氧》Oxygen Not Included（本体与《眼冒金星》均可，单机模式）。  
 > **不写存档、不改玩法数值、不参与模拟**——删掉模组即完全恢复原样。
@@ -79,7 +79,7 @@
 
 ### 方式一：Steam 创意工坊（推荐）
 
-在创意工坊搜索「缺氧：任务列表 | Oxygen Not Included: Colony Task List」并订阅，然后启动游戏 → 主菜单「模组」→ 勾选启用 → 读档（若提示需要重启则重启一次）。
+创意工坊直达：[缺氧：任务列表 | Oxygen Not Included: Colony Task List](https://steamcommunity.com/sharedfiles/filedetails/?id=3863500315) —— 点「订阅」，然后启动游戏 → 主菜单「模组」→ 勾选启用 → 读档（若提示需要重启则重启一次）。
 
 ### 方式二：手动安装
 
