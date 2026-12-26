@@ -1,8 +1,13 @@
 # 任务列表 · Colony Task List
 
-> 《缺氧》Oxygen Not Included 单机模组 —— 把整个殖民地的活儿摊开给你看。
+把殖民地的活儿摊开来看。 | See every colony chore at a glance.
 
-![preview](preview.png)
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=REPLACE_WITH_WORKSHOP_ID) · [下载最新版](../../releases) · [从源码构建](#从源码构建--building-from-source) · [常见问题](#常见问题faq--faq) · [English](#english)
+
+> 适用：Windows Steam 版《缺氧》Oxygen Not Included（本体与《眼冒金星》均可，单机模式）。  
+> **不写存档、不改玩法数值、不参与模拟**——删掉模组即完全恢复原样。
+
+![任务列表 · Colony Task List 封面](preview.png)
 
 ## 有趣的简介
 
@@ -12,59 +17,43 @@
 
 它不改玩法、不写存档、不参与模拟，只是在你眼前安安静静地放一块“殖民地进度黑板”。毕竟，**看不见的优先级，才是最好的摸鱼保护色**。
 
----
+## 界面截图 | Screenshot
 
-## 特性一览
+<p align="center">
+  <img src="docs/screenshot-ui.png" width="440" alt="任务列表最新界面（v1.0.7 实机截图）">
+</p>
 
-| 能力 | 说明 |
-|---|---|
-| 实时任务面板 | 每 0.5 秒刷新当前星球的复制人任务，半透明深色面板，不打断游戏操作 |
-| 三种状态 | **进行中**（已有人认领执行）/ **即将进行**（已登记等待认领）/ **无法完成**（单独归类并标注原因） |
-| 按优先级排序 | 1–9 级从高到低；同级别时优先级类别高者在前、进行中优先、再按名称；左侧色块 9–8 红、7–6 橙、5–4 黄、3–1 灰蓝 |
-| 同类折叠 | 同类型任务合并为 `▶ 挖掘 ×5`，整条可点；右侧显示 `进行中 1 · 待办 4`；底部「展开全部 / 折叠全部」 |
-| 无法完成分类 | 顶部单独一类 `▶ 无法完成 ×N`，不混入待办；展开后行内红字注明：**无法到达 / 条件不满足 / 无人可执行 / 无复制人** |
-| 休息名单 | 睡觉、空闲、如厕、进食等休息/个人事务不逐条列任务，只折叠成 `▶ 休息中 ×N`，展开逐行显示小人姓名 |
-| 点哪跳哪 | 点击任务行任意位置（或休息小人姓名）→ 镜头跳到目标/小人；桌面操作**不会穿透**选中背后的建筑与方块 |
-| 悬停高亮 | 鼠标移到任意一行，整行暖橙棕色高亮，位置一目了然 |
-| 白色滚动条 | 自绘 8px 白色细滚动条：可拖动滑块、点轨道翻页、滚轮滚动；鼠标在面板上时滚轮**只滚列表、不缩放镜头** |
-| 干净的信息 | 过滤小动物 AI 状态机的内部 Chore（如 `AnimInterruptStates+Def`），清理 `<link=…>` 富文本，只保留复制人真正会做的任务 |
-| 双语 | 自动跟随游戏语言：中文环境中文，其它语言英文（任务名/目标名本身由游戏本地化） |
-| 安全 | 只读取游戏程序集的 public 数据，不反序列化、不写存档、不改玩法数值 |
+<p align="center"><sub>v1.0.7 实机界面：顶部汇总「进行中 · 待办 · 无法完成」；展开的「无法完成」分类里，红字直接注明每项的原因。</sub></p>
 
----
-
-## 界面示意
-
-```
-▼ 任务列表                进行中 1 · 待办 4 · 无法完成 3
-   ▶ 无法完成 ×3                              需处理
-   ▼ 休息中 ×3                                 3 人
-        ● 研究-卡塔莉娜
-        ● 耕种-哈桑
-   ▼ 挖掘 ×4                       进行中 1 · 待办 3
-       [9] 收获   火椒藤 · 114,269       进行中   阿明     ← 悬停整行暖橙高亮
-       [5] 挖掘   砂岩 · 229,254        即将进行
-   ▶ 建造 ×2                                 待办 2
-   点任务行跳转 · 点分类折叠/展开 · Ctrl+T 隐藏     [展开全部]
-```
-
-- 分类条左侧的小三角（`▼/▶`）垫了浅色底块、字号加大，**点整条任意位置**都能折叠/展开。
-- 任务行没有单独的「定位」按钮：**直接点这一行**就行。
-- 无法完成的任务只出现在「无法完成」分类中，行右侧用珊瑚红显示原因，不再计入「待办」数。
-- 鼠标停在面板矩形内时，游戏的滚轮缩放与鼠标左/右键世界交互都会被临时拦截。
-
-### 颜色含义
+### 颜色含义 | Colors
 
 | 元素 | 颜色 |
 |---|---|
 | 优先级数字块 | 9–8 红 / 7–6 橙 / 5–4 黄 / 3–1 灰蓝 |
 | 进行中 | 琥珀色 |
 | 即将进行 / 待办统计 | 灰蓝 |
-| 无法完成（原因文字、分类条竖条、标题） | 珊瑚红 |
+| 无法完成（原因文字、分类条竖条） | 珊瑚红 |
 | 休息中分类条竖条、小人圆点 | 琥珀色 |
-| 悬停行 | 暖橙棕半透明高亮 |
+| 悬停行 | 暖橙半透明高亮 |
 
-### 操作
+## 特性一览 | Features
+
+| 能力 | 说明 |
+|---|---|
+| 实时任务面板 | 每 0.5 秒刷新当前星球的复制人任务；半透明深色面板，贴近原生通知面板配色 |
+| 三种状态 | **进行中**（已有人认领执行）/ **即将进行**（已登记等待认领）/ **无法完成**（单独归类并标注原因） |
+| 按优先级排序 | 1–9 级从高到低；同级别时优先级类别高者在前、进行中优先、再按名称 |
+| 同类折叠 | 同类型任务合并为 `▶ 挖掘 ×5`，整条可点；右侧显示 `进行中 1 · 待办 4`；底部「展开全部 / 折叠全部」 |
+| 无法完成分类 | 顶部单独一类 `▶ 无法完成 ×N`，不混入待办；展开后行内红字注明：**无法到达 / 条件不满足 / 无人可执行 / 无复制人** |
+| 休息名单 | 睡觉、空闲、如厕、进食等休息/个人事务不逐条列任务，只折叠成 `▶ 休息中 ×N`；展开后逐行显示小人姓名 |
+| 点哪跳哪 | 点击任务行任意位置（或休息小人姓名）→ 镜头跳到目标/小人；点击**不会穿透**选中背后的建筑与方块 |
+| 悬停高亮 | 鼠标移到任意一行，整行暖橙高亮，当前位置一目了然 |
+| 白色滚动条 | 自绘 8px 白色细滚动条：可拖动滑块、点轨道翻页、滚轮滚动；鼠标在面板上时滚轮**只滚列表、不缩放镜头** |
+| 干净的信息 | 过滤小动物 AI 状态机的内部 Chore（如 `AnimInterruptStates+Def`），清理 `<link=…>` 富文本，只保留复制人真正会做的任务 |
+| 双语 | 自动跟随游戏语言：中文环境中文，其它语言英文（任务名/目标名本身由游戏本地化） |
+| 安全 | 只读取游戏程序集的 public 数据，不反序列化、不写存档、不改玩法数值 |
+
+### 操作速查 | Controls
 
 | 操作 | 效果 |
 |---|---|
@@ -81,21 +70,19 @@
 
 > 关于快捷键：缺氧原版 F1–F11 已被各类概览页占用（F6 就是管道概览），所以默认改用 `Ctrl + T`。
 
----
-
-## 安装
+## 安装与快速开始 | Installation & Quick Start
 
 ### 方式一：Steam 创意工坊（推荐）
 
-在创意工坊搜索「任务列表 · Colony Task List」并订阅（上传后此链接有效：`<!-- 上传后把创意工坊链接填在这里 -->`），启动游戏后在「模组」页勾选启用即可。
+在创意工坊搜索「任务列表 · Colony Task List」并订阅，然后启动游戏 → 主菜单「模组」→ 勾选启用 → 读档（若提示需要重启则重启一次）。
 
 ### 方式二：手动安装
 
-1. 下载 Release 里的 `ColonyTaskList-vX.X.X.zip` 并解压；
+1. 到 [Releases](../../releases) 下载 `ColonyTaskList-vX.X.X.zip` 并解压；
 2. 把整个 `ColonyTaskList` 文件夹放到  
    `文档\Klei\OxygenNotIncluded\mods\Local\`  
    确保该文件夹里**直接**能看到 `ColonyTaskList.dll`、`mod.yaml`、`mod_info.yaml`；
-3. 启动游戏 → 主菜单「模组」→ 勾选「任务列表 · Colony Task List」（若提示重启则重启一次）。
+3. 启动游戏 → 主菜单「模组」→ 勾选「任务列表 · Colony Task List」（若提示重启则重启一次）→ 读档。
 
 ### 环境说明
 
@@ -103,9 +90,7 @@
 - 开发与验证基线：2025-12 Steam 构建（Unity 6000.3.17f1，`OxygenNotIncluded_Data\Managed` 下的 `Assembly-CSharp.dll` / `0Harmony.dll`）；
 - `minimumSupportedBuild: 500000`。
 
----
-
-## 常见问题（FAQ）
+## 常见问题 | FAQ
 
 **Q：进游戏没看到面板？**
 1. 确认「模组」页里已勾选本模组并重启过游戏；
@@ -114,9 +99,9 @@
 
 **Q：为什么有那么多“无法完成 / 无法到达”？**
 - **无法到达**：当前星球所有存活复制人都寻路不到目标格（被墙封死、未挖通、在真空中等），结果缓存 3 秒；
-- **条件不满足**：`Chore.IsValid()` 为假（目标已失效/条件不满足）；
-- **无人可执行**：所有复制人都被禁用/未允许这一类任务；
-- **无复制人**：当前星球没有存活复制人。
+- **条件不满足**：`Chore.IsValid()` 为假（目标已失效 / 条件不满足）；
+- **无人可执行**：所有复制人都被禁用 / 未允许这一类工作；
+- **无复制人**：当前星球没有存活复制人。  
   判定为启发式：运送到储物箱的任务只检查箱子的格子，不检查被搬运物本身；“缺少材料”不单独分类。
 
 **Q：只显示当前查看的星球吗？**
@@ -131,15 +116,13 @@
 **Q：可以改快捷键 / 面板宽度吗？**
 可以，改 `src/TaskListMod.cs` 顶部的 `ModConfig`（`ToggleKey`、`ToggleNeedsCtrl`、`PanelWidth`、`RefreshInterval`、`MaxRows`）后重新构建即可。休息任务 Id 名单在 `src/TaskCollector.cs` 的 `RestIds`。
 
----
-
-## 从源码构建
+## 从源码构建 | Building from source
 
 环境：Windows、Steam 版《缺氧》、PowerShell 5.1+、.NET Framework 4.x（系统自带 `csc.exe`）。
 
 ```powershell
 cd D:\SteamLibrary\Mod\ColonyTaskList
-.\Build.ps1              # 或双击 / 在 cmd 运行 Build.cmd
+.\Build.ps1              # 或在 cmd 运行 Build.cmd
 ```
 
 `Build.ps1` 会自动：通过 Steam 注册表 / `libraryfolders.vdf` 查找游戏目录 → 引用 `OxygenNotIncluded_Data\Managed` 下的 `Assembly-CSharp.dll`、`UnityEngine.*`、`0Harmony` 等 → 用系统 `csc.exe`（`/codepage:65001` 支持中文源码）编译为单个 DLL → 输出并**自动安装**到 `文档\Klei\OxygenNotIncluded\mods\Local\ColonyTaskList`。
@@ -153,9 +136,13 @@ cd D:\SteamLibrary\Mod\ColonyTaskList
 
 > 注意：`mod.yaml` 只能包含 `title / description / staticID` 三个字段（对应 `KMod.KModHeader`）；`supportedContent / minimumSupportedBuild / APIVersion / version` 必须写在 `mod_info.yaml` 里。`APIVersion: 2` 才会触发 `UserMod2.OnLoad`。
 
----
+重新生成封面（可选，需要 Windows PowerShell 5.1 与 `docs\screenshot-ui.png`）：
 
-## 目录结构
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-preview.ps1
+```
+
+## 仓库说明 | Repository notes
 
 ```
 ColonyTaskList/
@@ -163,19 +150,23 @@ ColonyTaskList/
 │  ├─ TaskListMod.cs        模组入口（KMod.UserMod2）、ModConfig、双语 L、Harmony 补丁（注入/缩放拦截/点击拦截）
 │  ├─ TaskCollector.cs      任务采集与分类（Chore/ChoreDriver/ChoreProvider/ChoreConsumer）与排序
 │  └─ TaskListOverlay.cs    IMGUI 面板（分组折叠、悬停高亮、自绘滚动条、跳转镜头）
-├─ mod.yaml / mod_info.yaml 模组清单
-├─ preview.png              创意工坊封面（512×512）
-├─ Build.ps1 / Build.cmd    一键构建（输出 build\ColonyTaskList 并自动安装）
-├─ tools/md_dump.py         零依赖 .NET 元数据解析器（核对游戏 API 用）
+├─ mod.yaml / mod_info.yaml 模组清单（staticID 永远保持 ColonyTaskList）
+├─ preview.png              创意工坊 / README 封面（1600×900，由 tools/make-preview.ps1 生成）
 ├─ docs/
+│  ├─ screenshot-ui.png     最新界面实机截图
 │  ├─ workshop-description.txt  可直接粘贴到 Steam 创意工坊「模组描述」
-│  └─ PUBLISH_GUIDE.md          上传创意工坊 + 发布到 GitHub 的逐步教程
-└─ release/ColonyTaskList-v1.0.7.zip   可直接挂到 GitHub Release 的成品包
+│  ├─ PUBLISH_GUIDE.md      上传创意工坊 + 发布 GitHub 的逐步教程
+│  └─ preview-legacy-512.png 旧版 512×512 封面（仅存档）
+├─ tools/
+│  ├─ md_dump.py            零依赖 .NET 元数据解析器（核对游戏 API 用）
+│  └─ make-preview.ps1      用最新截图合成 1600×900 封面的脚本
+├─ Build.ps1 / Build.cmd    一键构建（输出 build\ColonyTaskList 并自动安装）
+├─ CHANGELOG.md             完整更新日志
+├─ LICENSE                  MIT
+└─ release/ColonyTaskList-v1.0.7.zip   成品包（挂在 GitHub Release）
 ```
 
----
-
-## 实现原理（简版）
+### 实现原理（简版）
 
 - **入口**：`TaskListMod : KMod.UserMod2`，`OnLoad` 中 `harmony.PatchAll(...)`；Harmony Postfix 挂在 `Game.Update`，游戏启动后把 `TaskListOverlay` 挂到 `Game` 物体上，返回主菜单随场景销毁。
 - **进行中任务**：遍历 `Components.LiveMinionIdentities` → `ChoreDriver.GetCurrentChore()`。
@@ -185,49 +176,50 @@ ColonyTaskList/
 - **点击穿透防护**：鼠标位于面板内时，Harmony Prefix 拦截 `PlayerController.OnKeyDown` 的鼠标左右键，并跳过 `SelectTool.OnLeftClickDown` / `DragTool.OnLeftClickDown`；滚轮缩放同理拦截 `CameraController.OnKeyDown` 的 `ZoomIn/ZoomOut`。
 - **界面**：Unity IMGUI，自绘半透明底 + 1px 边框；自绘滚动条与裁剪（`GUI.BeginClip`），行高/可视区裁剪绘制，`TaskRow`/`DispRow` 对象复用减少 GC。
 
----
-
-## 更新日志
-
-| 版本 | 主要内容 |
-|---|---|
-| **1.0.7** | 修复 `restList` 初始化类型导致的编译错误 |
-| 1.0.6 | 修复点击穿透（拦截世界左右键）；休息小人记录格子、点击可跳转；全行悬停暖橙高亮；面板配色向原生通知面板看齐（底色 0.72、头部 0.90） |
-| 1.0.5 | 折叠键再放大（标题栏 40×32、分类条 34px、箭头 15/18 号加粗并垫底块）；去掉「定位」按钮，改点整行跳转 |
-| 1.0.4 | 新增「无法完成」分类与原因（无法到达/条件不满足/无人可执行/无复制人）；鼠标在面板上时屏蔽镜头滚轮缩放 |
-| 1.0.3 | 放大折叠键与定位键；自绘白色滚动条（可拖/点轨道/滚轮）；休息名单改为可折叠分类 |
-| 1.0.2 | 过滤小动物状态机内部 Chore、清理富文本；休息只显示姓名；同类型任务折叠（发掘 ×N）；半透明原生风格 |
-| 1.0.1 | 修正 `mod.yaml`/`mod_info.yaml` 字段位置（APIVersion 2 生效）；快捷键 F6→Ctrl+T；隐藏时保留重开小按钮 |
-| 1.0.0 | 首个公开版：悬浮任务面板、优先级排序、进行中/即将进行、`F6` 开关 |
-
----
-
-## 已知限制
+### 已知限制 | Known limitations
 
 - 只显示**当前激活星球**的任务；
 - 「即将进行」来自游戏已登记的 Chore，尚未产生工单的计划不会出现；
 - 无法完成的判定为启发式（运送类只看目标格、不细分“缺材料”等）；
-- 数值/行为异常时以游戏版本为准：若未来游戏更新改动了 Chore 相关 API，需要重新对照编译；
-- 未做多语言界面翻译（仅中/英自动切换；任务名由游戏本地化）。
+- 若未来游戏更新改动了 Chore 相关 API，需要重新对照编译；
+- 界面仅中 / 英双语（跟随游戏语言；任务名由游戏自身本地化）。
 
----
+## 更新日志 | Changelog
 
-## 参与与反馈
+完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+| 版本 | 主要内容 |
+|---|---|
+| **1.0.7** | 修复 `restList` 初始化类型导致的编译错误 |
+| 1.0.6 | 点击穿透防护；休息小人可点击跳转；全行悬停暖橙高亮；配色向原生通知面板看齐 |
+| 1.0.5 | 折叠键再放大加底块；去掉「定位」按钮，改为点击整行跳转 |
+| 1.0.4 | 「无法完成」单独分类并注明原因；鼠标在面板上时滚轮只滚列表、不缩放镜头 |
+| 1.0.3 | 自绘白色滚动条；休息名单可折叠；放大折叠键 |
+| 1.0.2 | 过滤小动物内部 Chore；休息只列姓名；同类型任务折叠 |
+| 1.0.1 | 修正清单字段位置（APIVersion 2 生效）；快捷键 F6 → Ctrl+T |
+| 1.0.0 | 首个公开版：悬浮任务面板、优先级排序、进行中 / 即将进行、F6 开关 |
+
+## 参与与反馈 | Contributing
 
 - 发现 Bug / 有建议：欢迎在 GitHub 提 Issue（请附上 `Player.log` 里 `[ColonyTaskList]` 相关行与复现步骤）；
 - 欢迎 Fork 与 Pull Request。
 
-## 许可证
+## 许可证 | License
 
-[MIT](LICENSE) © 2026 Colony Task List contributors
+[MIT License](LICENSE) © 2026 Colony Task List contributors
+
+本程序按“现状”提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定用途适用性及非侵权性。此声明仅适用于本仓库的模组源码与文档，不包含游戏本体、第三方依赖或其他权利人的内容。
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 ---
 
-## English (short)
+## English
 
-**Colony Task List** is a client-side UI mod for *Oxygen Not Included* (single-player). It shows a translucent floating panel of your colony's tasks sorted by priority, marks each task **Active** / **Next** / **Blocked** (with reason: unreachable, invalid, no permitted worker, no duplicant), folds identical task types into clickable groups (`▶ Dig ×5`), lists resting duplicants by name only, highlights the row under the mouse, and jumps the camera when you click a task row or a resting duplicant's name — without selecting whatever is behind the panel.
+**Colony Task List** is a client-side UI mod for *Oxygen Not Included* (single-player). It adds a translucent floating panel that lists your colony's tasks sorted by priority (1–9), shows each task as **Active**, **Next**, or **Blocked** (with a clear reason: unreachable, invalid / conditions unmet, no permitted worker, no duplicant), folds identical task types into clickable groups (`▶ Dig ×5`), lists resting duplicants by name only, highlights the row under the cursor, and jumps the camera when you click a task row or a resting duplicant's name.
 
-- Toggle: `Ctrl+T` (a small button appears at the left when hidden); drag the title bar to move.
-- Install: subscribe on Steam Workshop, or unzip a release into `Documents\Klei\OxygenNotIncluded\mods\Local\ColonyTaskList` and enable it in the in-game Mods menu.
-- Build: `./Build.ps1` (Windows, Steam ONI, .NET Framework 4.x). See [docs/PUBLISH_GUIDE.md](docs/PUBLISH_GUIDE.md) for publishing.
-- License: MIT.
+- **Toggle**: `Ctrl+T` (a small button appears on the left when hidden); drag the title bar to move the panel; click `▼ / ▶` to collapse the whole panel.
+- **No side effects**: reads public game data only — it does not write saves, change gameplay values, or participate in simulation. Single-player only; not tested with multiplayer mods.
+- **Install**: subscribe on Steam Workshop, or unzip a release into `Documents\Klei\OxygenNotIncluded\mods\Local\ColonyTaskList` and enable it in the in-game Mods menu.
+- **Build**: `./Build.ps1` (Windows, Steam ONI, .NET Framework 4.x). Regenerate the cover with `tools\make-preview.ps1`. See [docs/PUBLISH_GUIDE.md](docs/PUBLISH_GUIDE.md) for publishing notes.
+- **License**: MIT.

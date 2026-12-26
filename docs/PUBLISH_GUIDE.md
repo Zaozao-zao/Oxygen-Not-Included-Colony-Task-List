@@ -1,15 +1,17 @@
 # 发布指南：上传到 Steam 创意工坊 + 发布到 GitHub
 
-> 适用版本：v1.0.7。本仓库目录 `D:\SteamLibrary\Mod\ColonyTaskList` 已完成文件准备与本地 `git init` + 首次提交；下面从「上传创意工坊」开始一步步做即可。
+> 适用版本：v1.0.7。本仓库 `D:\SteamLibrary\Mod\ColonyTaskList` 已完成文件准备、本地 git 提交、新的 1600×900 封面（`preview.png`，由最新 UI 截图 `docs/screenshot-ui.png` 合成）。  
+> **说明**：Steam 创意工坊只能通过游戏内置的「上传模组」界面上传（需要本机 Steam 登录且手动填写表单），GitHub 推送需要你的 GitHub 账号凭据——这两步的最后点击需要你来做，下面的步骤已压缩到最少。
 
 ---
 
 ## 0. 先确认成品是好的
 
 - 成品目录（已构建）：`D:\SteamLibrary\Mod\TaskListMod\v1.0.7\build\ColonyTaskList`  
-  里面应有 `ColonyTaskList.dll`、`mod.yaml`、`mod_info.yaml`、`preview.png` 四个文件。
+  里面应有 `ColonyTaskList.dll`、`mod.yaml`、`mod_info.yaml`、`preview.png` 四个文件（封面已同步为最新 1600×900 版）。
 - 进游戏实测过：能显示面板、能折叠、能跳转。
-- 若以后改了源码：在 `D:\SteamLibrary\Mod\ColonyTaskList` 里运行 `Build.cmd`，会重新编译并安装到 `文档\Klei\OxygenNotIncluded\mods\Local\ColonyTaskList`，产物在 `build\ColonyTaskList\`。
+- 也可以在本仓库根目录 `D:\SteamLibrary\Mod\ColonyTaskList` 运行 `Build.cmd`：会用仓库里的 `src\` 与 `preview.png` 重新编译并安装，产物在 `build\ColonyTaskList\`（与 `TaskListMod\v1.0.7\build\ColonyTaskList` 等价，二选一即可）。
+- 想换封面：替换 `docs\screenshot-ui.png`（最新的面板实机截图）后运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-preview.ps1`，会重新生成 1600×900 的 `preview.png`。
 
 ---
 
@@ -17,16 +19,16 @@
 
 **前提**：Steam 客户端已启动并登录你**拥有《缺氧》的账号**；游戏以 Steam 正版方式运行；第一次上传需同意 Steam 创意工坊协议（界面会有提示）。
 
-1. 启动《缺氧》，停在**主菜单**。
-2. 进入「**模组**」（Mods）界面，点「**上传模组**」（Upload Mod）。
+1. 先双击 `D:\SteamLibrary\Mod\ColonyTaskList\tools\upload-prep.cmd`：它会把工坊描述复制到剪贴板，并打开仓库与成品文件夹（省得手动找路径、手动全选复制）。
+2. 启动《缺氧》，停在**主菜单** → 「**模组**」（Mods）→ 「**上传模组**」（Upload Mod）。
 3. 按下表逐项填写（路径可点输入框的浏览按钮选，也可以直接粘贴）：
 
 | 游戏内字段 | 填写内容 |
 |---|---|
 | 模组名称 | `任务列表 · Colony Task List` |
-| 模组描述 | 打开 `docs\workshop-description.txt`，**全选复制**粘贴（中文简介 + 功能 + 用法 + FAQ） |
-| 内容文件夹路径 | `D:\SteamLibrary\Mod\TaskListMod\v1.0.7\build\ColonyTaskList` |
-| 预览图文件路径 | `D:\SteamLibrary\Mod\TaskListMod\v1.0.7\preview.png`（或仓库根 `D:\SteamLibrary\Mod\ColonyTaskList\preview.png`，同一张 512×512 封面） |
+| 模组描述 | 直接 **Ctrl+V 粘贴**（`tools\upload-prep.cmd` 已把 `docs\workshop-description.txt` 放进剪贴板；也可手动打开该文件全选复制） |
+| 内容文件夹路径 | `D:\SteamLibrary\Mod\TaskListMod\v1.0.7\build\ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D:\SteamLibrary\Mod\ColonyTaskList\build\ColonyTaskList`） |
+| 预览图文件路径 | `D:\SteamLibrary\Mod\ColonyTaskList\preview.png`（**最新 1600×900 封面**，以最新 UI 截图合成） |
 | 共享类型 | `公开`（Public，所有玩家可见） |
 | 版本号 | `1.0.7` |
 
@@ -93,11 +95,15 @@ git push -u origin main
 4. **描述**：可以复制 README 的「更新日志」中 1.0.7 以上各条。
 5. **Attach binaries**：把 `D:\SteamLibrary\Mod\ColonyTaskList\release\ColonyTaskList-v1.0.7.zip` 拖进上传框。
 6. 点 **Publish release**。
-7. 回到仓库根 `README.md`，把其中的“创意工坊链接占位注释”和 `docs\workshop-description.txt` 里 GitHub 链接占位处替换为真实地址，然后：
+7. 把链接互相补上：
+   - `README.md` 第 5 行的 `https://steamcommunity.com/sharedfiles/filedetails/?id=REPLACE_WITH_WORKSHOP_ID` → 替换成真实的创意工坊物品链接（`?id=数字`）；
+   - `docs\workshop-description.txt` 末尾的 `GitHub（把仓库链接贴在这里）` → 替换成 `https://github.com/<你的用户名>/ColonyTaskList`；
+   - 若工坊页面描述框支持重新编辑，也可以顺手把 GitHub 链接补进已上传的物品描述。
+8. 提交并推送：
 
 ```bat
 cd /d D:\SteamLibrary\Mod\ColonyTaskList
-git add README.md docs\workshop-description.txt
+git add -A
 git commit -m "docs: add workshop and GitHub links"
 git push
 ```
@@ -118,6 +124,8 @@ git push
 
 - **许可证**：仓库目前用 MIT（`LICENSE`），别人可自由使用/修改，只需保留版权声明；若你希望衍生作品必须开源，可换成 GPL-3.0（替换 `LICENSE` 内容并告知即可）。
 - **不要把 `TaskListMod` 整个历史目录（含多个 `v1.0.x` 和旧 `README`）提交到仓库**；发布仓库就是 `D:\SteamLibrary\Mod\ColonyTaskList` 这一份干净目录，历史版本走 Git 提交记录 + Releases。
+- 封面合成脚本是 `tools\make-preview.ps1`（PowerShell 5.1 + System.Drawing，脚本必须保持 UTF-8 **带 BOM**，否则中文会乱码）；旧 512×512 封面已归档为 `docs\preview-legacy-512.png`。
+- `tools\upload-prep.cmd` 只做两件事：把工坊描述放进剪贴板、打开相关文件夹，不会上传任何东西。
 - `.gitignore` 已忽略 `build/`、`release/`、`*.zip`：源码进仓库，成品走 Release 附件。
 - 提交历史里包含你的作者信息（当前本机 git 配置为 `Zaozaozao <18168926320@163.com>`），如不想公开邮箱，先在仓库目录执行  
   `git config user.email "你的GitHub noreply 邮箱"`，再重置首次提交作者：`git commit --amend --reset-author --no-edit`。
