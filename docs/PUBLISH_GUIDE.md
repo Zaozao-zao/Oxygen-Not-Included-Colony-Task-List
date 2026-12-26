@@ -1,7 +1,7 @@
 # 发布指南：上传到 Steam 创意工坊 + 发布到 GitHub
 
 > 适用版本：v1.0.7。本仓库 `D:\SteamLibrary\Mod\ColonyTaskList` 已完成文件准备、本地 git 提交、新的 1600×900 封面（`preview.png`，由最新 UI 截图 `docs/screenshot-ui.png` 合成）。  
-> **说明**：Steam 创意工坊只能通过游戏内置的「上传模组」界面上传（需要本机 Steam 登录且手动填写表单），GitHub 推送需要你的 GitHub 账号凭据——这两步的最后点击需要你来做，下面的步骤已压缩到最少。
+> **说明**：Steam 创意工坊上传用的是官方独立工具 **Oxygen Not Included Uploader**（Steam 库 → 工具，AppID `636750`）：游戏主菜单「模组」界面里**没有**上传入口，Steam 网页端也不能直接新建/上传创意工坊物品，必须用这个工具提交；下面的步骤已压缩到最少。
 
 ---
 
@@ -15,25 +15,34 @@
 
 ---
 
-## 1. 上传到 Steam 创意工坊
+## 1. 上传到 Steam 创意工坊（官方独立工具 Oxygen Not Included Uploader）
 
-**前提**：Steam 客户端已启动并登录你**拥有《缺氧》的账号**；游戏以 Steam 正版方式运行；第一次上传需同意 Steam 创意工坊协议（界面会有提示）。
+**为什么游戏里没有「上传模组」？** 缺氧主菜单「模组」界面只负责开关模组/管理订阅，不提供上传入口；Steam 网页端也不能直接新建或上传创意工坊物品。官方把上传功能做成了独立的免费工具 **Oxygen Not Included Uploader**（Steam AppID `636750`，拥有《缺氧》即可在 Steam 库里安装）。
 
-1. 先双击 `D:\SteamLibrary\Mod\ColonyTaskList\tools\upload-prep.cmd`：它会把工坊描述复制到剪贴板，并打开仓库与成品文件夹（省得手动找路径、手动全选复制）。
-2. 启动《缺氧》，停在**主菜单** → 「**模组**」（Mods）→ 「**上传模组**」（Upload Mod）。
-3. 按下表逐项填写（路径可点输入框的浏览按钮选，也可以直接粘贴）：
+**准备：安装并启动上传工具**
 
-| 游戏内字段 | 填写内容 |
+1. 保持 Steam 客户端在线并登录拥有《缺氧》的账号，先**完全退出《缺氧》游戏**（避免 DLL 被占用）。
+2. 安装上传工具（任选一种）：
+   - 在 Steam 库左上角把筛选切到「**工具**」（Tools），搜索 `Oxygen Not Included Uploader` → 点「安装」；
+   - 或按 `Win + R`，输入 `steam://install/636750` 回车，Steam 会直接弹出安装。
+3. 从 Steam 库（筛选「工具」）启动 **Oxygen Not Included Uploader**；第一次使用按提示同意 Steam 创意工坊协议。
+
+**上传步骤**
+
+1. 先双击 `D://SteamLibrary//Mod//ColonyTaskList//tools//upload-prep.cmd`：它会把工坊描述复制到剪贴板，并打开仓库与成品文件夹（省得手动找路径、手动全选复制）。
+2. 在上传工具里点「添加 / Add」新建一个模组条目，按下表逐项填写：
+
+| 上传工具字段 | 填写内容 |
 |---|---|
-| 模组名称 | `缺氧：任务列表 \| Oxygen Not Included: Colony Task List` |
-| 模组描述 | 直接 **Ctrl+V 粘贴**（`tools\upload-prep.cmd` 已把 `docs\workshop-description.txt` 放进剪贴板；也可手动打开该文件全选复制） |
-| 内容文件夹路径 | `D:\SteamLibrary\Mod\TaskListMod\v1.0.7\build\ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D:\SteamLibrary\Mod\ColonyTaskList\build\ColonyTaskList`） |
-| 预览图文件路径 | `D:\SteamLibrary\Mod\ColonyTaskList\preview.png`（**最新 1600×900 封面**，以最新 UI 截图合成） |
-| 共享类型 | `公开`（Public，所有玩家可见） |
-| 版本号 | `1.0.7` |
+| 模组名称 / Mod Name | `缺氧：任务列表 \| Oxygen Not Included: Colony Task List` |
+| 模组描述 / Mod Description | 直接 **Ctrl+V 粘贴**（`tools\upload-prep.cmd` 已把 `docs\workshop-description.txt` 放进剪贴板；也可手动打开该文件全选复制） |
+| 内容文件夹路径 / Content Folder Path | `D://SteamLibrary//Mod//TaskListMod//v1.0.7//build//ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D://SteamLibrary//Mod//ColonyTaskList//build//ColonyTaskList`） |
+| 预览图文件路径 / Preview Image Path | `D://SteamLibrary//Mod//ColonyTaskList//preview.png`（**1600×900 封面**）；如果工具报尺寸不符/要求正方形，改用 `D://SteamLibrary//Mod//ColonyTaskList//preview-512.png`（512×512） |
+| 共享类型 / Share Type | `公开`（Public，所有玩家可见） |
+| 版本号 / Version Number | `1.0.7` |
 
-4. 点「**上传**」，等出现「模组上传成功」。
-5. 用浏览器打开 Steam → 社区 → 创意工坊 → **我的物品**（Your Workshop Files）：
+3. 点「上传 / Submit」，等出现「模组上传成功」。
+4. 用浏览器打开 Steam → 社区 → 创意工坊 → **我的物品**（Your Workshop Files）：
    - 找到刚上传的物品，确认可见性是「公开」；
    - 点「编辑标题和描述」，把描述再核对一遍（可补上 GitHub 仓库链接）；
    - 添加标签/分类：`模组`（Mods）相关即可；
@@ -41,7 +50,8 @@
 
 **上传失败排查**：
 - 字段里出现“无法上传模组。请检查所有字段是否输入正确，检查文件路径是否有效” → 九成是路径写错或文件被占用：确认四个文件都在、路径是英文且无多余空格、暂时关掉杀毒拦截；也可先把 `build\ColonyTaskList` 整个复制到桌面英文路径（如 `C:\ONIUpload\ColonyTaskList`）再上传。
-- 卡住/报网络错误 → 确认 Steam 客户端在线、没有开代理冲突，重开游戏再试。
+- 卡住/报网络错误 → 确认 Steam 客户端在线、没有开代理冲突，重开上传工具再试。
+- 上传工具打不开/提示 Steam 未运行 → 确认 Steam 已登录；工具是 Windows 64 位（`OniUploader64.exe`），从 Steam 库启动让它自行更新。
 - 上传成功后，玩家订阅即自动下载本模组；他们在「模组」里勾选启用的体验与本地一致。
 
 ---
@@ -113,7 +123,7 @@ git push
 1. 在 `D:\SteamLibrary\Mod\TaskListMod` 里新建下一个版本目录（沿用 `v1.0.x` 结构），改源码；
 2. 把 `mod_info.yaml` 的 `version` 改成新版本号（`mod.yaml` 的 `staticID: "ColonyTaskList"` **永远不要改**）；
 3. 运行 `Build.cmd`，确认 `build\ColonyTaskList\ColonyTaskList.dll` 已更新；
-4. 创意工坊：重新到主菜单「模组 → 上传模组」，内容文件夹指向新版本构建目录，版本号填新号，名称保持一致；若上传器把它当作新物品创建，请在「我的物品」核对，保留一个条目并通知玩家订阅最新版；
+4. 创意工坊：退出游戏，打开 Steam 库 → 工具 → **Oxygen Not Included Uploader**，编辑/更新已有条目（或点「添加」新建），内容文件夹指向新版本构建目录，版本号填新号，名称保持一致；若上传器把它当作新物品创建，请在「我的物品」核对，保留一个条目并通知玩家订阅最新版；
 5. GitHub：把新源码同步到 `D:\SteamLibrary\Mod\ColonyTaskList`（更新 `src/`、`mod.yaml`、`mod_info.yaml`、README 更新日志）→ 提交推送 → 新建 `vX.Y.Z` 的 Release 并挂上新 zip。
 
 ---
@@ -122,7 +132,7 @@ git push
 
 - **许可证**：仓库目前用 MIT（`LICENSE`），别人可自由使用/修改，只需保留版权声明；若你希望衍生作品必须开源，可换成 GPL-3.0（替换 `LICENSE` 内容并告知即可）。
 - **不要把 `TaskListMod` 整个历史目录（含多个 `v1.0.x` 和旧 `README`）提交到仓库**；发布仓库就是 `D:\SteamLibrary\Mod\ColonyTaskList` 这一份干净目录，历史版本走 Git 提交记录 + Releases。
-- 封面合成脚本是 `tools\make-preview.ps1`（PowerShell 5.1 + System.Drawing，脚本必须保持 UTF-8 **带 BOM**，否则中文会乱码）；旧 512×512 封面已归档为 `docs\preview-legacy-512.png`。
+- 封面合成脚本是 `tools\make-preview.ps1`（PowerShell 5.1 + System.Drawing，脚本必须保持 UTF-8 **带 BOM**，否则中文会乱码）；脚本同时输出 `preview-512.png`（512×512 正方形备用预览，上传工具要求方图时用它）。更早的旧封面已归档为 `docs\preview-legacy-512.png`。
 - `tools\upload-prep.cmd` 只做两件事：把工坊描述放进剪贴板、打开相关文件夹，不会上传任何东西。
 - `.gitignore` 已忽略 `build/`、`release/`、`*.zip`：源码进仓库，成品走 Release 附件。
 - 本仓库（`D:\SteamLibrary\Mod\ColonyTaskList`）已把 git 身份统一为 `Zaozao-zao <wangzaozao222@qq.com>`（包括此前的本地提交，作者/提交者都已是这个身份），可直接推送；其他目录不受影响。

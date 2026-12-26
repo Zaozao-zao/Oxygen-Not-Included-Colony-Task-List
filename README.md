@@ -162,6 +162,7 @@ ColonyTaskList/
 │  └─ TaskListOverlay.cs    IMGUI 面板（分组折叠、悬停高亮、自绘滚动条、跳转镜头）
 ├─ mod.yaml / mod_info.yaml 模组清单（staticID 永远保持 ColonyTaskList）
 ├─ preview.png              创意工坊 / README 封面（1600×900，由 tools/make-preview.ps1 生成）
+├─ preview-512.png          512×512 正方形备用预览图（上传工具要求方图时使用）
 ├─ docs/
 │  ├─ screenshot-ui.png     最新界面实机截图（封面与 README 配图都用它）
 │  ├─ legacy/screenshot-ui-2026-12-26-1706.png  上一张界面截图（归档）

@@ -211,5 +211,20 @@ $f2.Dispose(); $footFont.Dispose()
 
 $g.Dispose()
 $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
-$bmp.Dispose(); $cardBmp.Dispose(); $shot.Dispose()
+$bmp.Dispose()
+
+# 3) Square fallback preview (512x512): top part of the panel screenshot (some uploader dialogs ask for a square image).
+$sqPath = Join-Path $RepoRoot 'preview-512.png'
+$sqSize = 512
+$sqBmp = New-Object System.Drawing.Bitmap($sqSize, $sqSize, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+$sqg = [System.Drawing.Graphics]::FromImage($sqBmp)
+$sqg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+$sqg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+$sqg.DrawImage($shot, (New-Object System.Drawing.Rectangle(0, 0, $sqSize, $sqSize)), 0, 0, 537, 537, [System.Drawing.GraphicsUnit]::Pixel)
+$sqg.Dispose()
+$sqBmp.Save($sqPath, [System.Drawing.Imaging.ImageFormat]::Png)
+$sqBmp.Dispose()
+
+$cardBmp.Dispose(); $shot.Dispose()
 Write-Output ("preview saved: {0} ({1} bytes)" -f $outPath, (Get-Item $outPath).Length)
+Write-Output ("square preview saved: {0} ({1} bytes)" -f $sqPath, (Get-Item $sqPath).Length)
