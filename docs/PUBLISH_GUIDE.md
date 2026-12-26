@@ -52,7 +52,7 @@
 
 1. 登录 GitHub，右上角 **+** → **New repository**。
 2. 填写：
-   - **Repository name**: `ColonyTaskList`（也可以用 `oni-colony-task-list`，记住后面的地址要对应）
+   - **Repository name**: `Oxygen-Not-Included-Colony-Task-List`（也可以用 `oni-colony-task-list`，记住后面的地址要对应）
    - **Description**: `《缺氧》单机任务列表面板模组：按优先级排序、分类折叠、悬停高亮、点击跳转、无法完成原因标注。`
    - 可见性选 **Public**
    - **不要**勾选 “Add a README file”“Add .gitignore”“Choose a license”（我们本地已经全部准备好，勾了会冲突）
@@ -60,7 +60,7 @@
 
 ### 2.2 把本地仓库推上去
 
-仓库已经在本机初始化、完成提交，提交身份已设为 `Zaozao-zao <wangzaozao222@qq.com>`，并且已经绑定好远程地址 `https://github.com/Zaozao-zao/ColonyTaskList.git`。建好空仓库后，在 cmd 或 PowerShell 里直接推送即可：
+仓库已经在本机初始化、完成提交，提交身份已设为 `Zaozao-zao <wangzaozao222@qq.com>`，并且已经绑定好远程地址 `https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List.git`。建好空仓库后，在 cmd 或 PowerShell 里直接推送即可：
 
 ```bat
 cd /d D:\SteamLibrary\Mod\ColonyTaskList
