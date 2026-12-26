@@ -61,7 +61,7 @@ $muted  = New-Color 166 181 194
 $div    = New-Color 255 255 255 26
 
 # ---------- Right: latest UI screenshot card ----------
-$cropX = 0; $cropY = 213; $cropW = 528; $cropH = 1074
+$cropX = 0; $cropY = 0; $cropW = 537; $cropH = 1006   # docs/screenshot-ui.png: panel crop, ends cleanly after the last complete row (skips the half-cut footer)
 $cardH = 820.0
 $cardW = [math]::Round($cardH * $cropW / $cropH)
 $cardX = $W - 84 - $cardW

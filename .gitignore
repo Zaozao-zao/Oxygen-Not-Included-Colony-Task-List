@@ -17,3 +17,6 @@ Desktop.ini
 # scratch dumps from tools
 tools/_*.txt
 *.log
+
+# WorkBuddy preview cache
+*.miora

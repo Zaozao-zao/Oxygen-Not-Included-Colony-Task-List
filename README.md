@@ -153,7 +153,8 @@ ColonyTaskList/
 ├─ mod.yaml / mod_info.yaml 模组清单（staticID 永远保持 ColonyTaskList）
 ├─ preview.png              创意工坊 / README 封面（1600×900，由 tools/make-preview.ps1 生成）
 ├─ docs/
-│  ├─ screenshot-ui.png     最新界面实机截图
+│  ├─ screenshot-ui.png     最新界面实机截图（封面与 README 配图都用它）
+│  ├─ legacy/screenshot-ui-2026-12-26-1706.png  上一张界面截图（归档）
 │  ├─ workshop-description.txt  可直接粘贴到 Steam 创意工坊「模组描述」
 │  ├─ PUBLISH_GUIDE.md      上传创意工坊 + 发布 GitHub 的逐步教程
 │  └─ preview-legacy-512.png 旧版 512×512 封面（仅存档）
