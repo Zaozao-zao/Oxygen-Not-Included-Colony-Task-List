@@ -1,0 +1,19 @@
+# build output
+build/
+bin/
+obj/
+
+# local release packages (attach them to GitHub Releases instead)
+release/
+*.zip
+
+# IDE / OS noise
+.vs/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+
+# scratch dumps from tools
+tools/_*.txt
+*.log
