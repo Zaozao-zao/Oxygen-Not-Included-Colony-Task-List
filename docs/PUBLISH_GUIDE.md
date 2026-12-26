@@ -25,7 +25,7 @@
 
 | 游戏内字段 | 填写内容 |
 |---|---|
-| 模组名称 | `缺氧：任务列表 | Oxygen Not Included: Colony Task List` |
+| 模组名称 | `缺氧：任务列表 \| Oxygen Not Included: Colony Task List` |
 | 模组描述 | 直接 **Ctrl+V 粘贴**（`tools\upload-prep.cmd` 已把 `docs\workshop-description.txt` 放进剪贴板；也可手动打开该文件全选复制） |
 | 内容文件夹路径 | `D:\SteamLibrary\Mod\TaskListMod\v1.0.7\build\ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D:\SteamLibrary\Mod\ColonyTaskList\build\ColonyTaskList`） |
 | 预览图文件路径 | `D:\SteamLibrary\Mod\ColonyTaskList\preview.png`（**最新 1600×900 封面**，以最新 UI 截图合成） |
