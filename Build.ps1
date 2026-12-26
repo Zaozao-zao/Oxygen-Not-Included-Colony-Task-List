@@ -4,7 +4,7 @@
     用法：
         ./Build.ps1                       构建并自动安装到 文档\Klei\OxygenNotIncluded\mods\Local\ColonyTaskList
         ./Build.ps1 -NoInstall            只构建，不自动安装
-        ./Build.ps1 -GamePath "D://SteamLibrary//steamapps//common//OxygenNotIncluded"
+        ./Build.ps1 -GamePath "D:\SteamLibrary\steamapps\common\OxygenNotIncluded"
     产物：build\ColonyTaskList\（ColonyTaskList.dll + mod.yaml + mod_info.yaml + preview.png）
 #>`
 [CmdletBinding()]
