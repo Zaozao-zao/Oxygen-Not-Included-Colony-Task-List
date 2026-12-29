@@ -2,6 +2,18 @@
 
 所有版本均为同一模组 `staticID: "ColonyTaskList"`；Steam 创意工坊条目与本地存档不受升级影响。
 
+## v1.0.9 — 2026-12-29
+
+- **恢复「无法完成」分类**：v1.0.8 为修卡顿把「无法到达」整类关掉后，大多数被封住的任务不再被归入「无法完成」，分类看起来像消失了。1.0.9 改为**只读游戏自己的前置条件快照**判定：遍历每个复制人的 `ChoreConsumer.GetSuceededPreconditionContexts()` / `GetFailedPreconditionContexts()`，用 `failedPreconditionId` 取 `chore.GetPreconditions()[idx].condition.id`，命中 `ChorePreconditions.CanMoveTo / CanMoveToCell / CanMoveToDynamicCell / CanMoveToDynamicCellUntilBegun` 且没有任何复制人成功 → 标为「无法到达」。`GetNavigationCost`、`reachCache` 等自算寻路代码全部删除（**零额外寻路**）。其余原因（条件不满足 / 无人可执行 / 无复制人）保持不变。
+- **加强点击防穿透**：新增 Harmony 拦截 `KInputHandler.HandleKeyDown / HandleKeyUp`（输入分发层直接吞掉 `MouseLeft / ShiftMouseLeft / MouseRight`）与 `InterfaceTool.OnKeyDown`；`TaskListOverlay.OnGUI` 记录面板矩形内鼠标按下/按住/松开后的 0.25 秒点击闩锁（`RecentPanelClick`）；连同原有 `PlayerController.OnKeyDown`、`SelectTool / DragTool.OnLeftClickDown` 多层兜底。点任务行跳转镜头、点面板文字/空白都不会再选中下方地图的建筑或方块。
+- 封面版本标记更新为 v1.0.9。
+- 构建后实机验证：帧率正常、「无法完成」恢复、面板内点击不再穿透。
+
+## v1.0.8 — 2026-12-29
+
+- **修复大存档 8 FPS 卡顿**：v1.0.4 加入的「无法完成 → 无法到达」判定每 0.5 秒对最多 30 条任务 × 每个存活复制人调用 `ChoreConsumer.GetNavigationCost`（不可达任务会把所有复制人挨个试一遍失败寻路，结果 3 秒过期重算），大存档下主线程被拖死。1.0.8 停用自算寻路（`ModConfig.EnableReachabilityCheck = false`；1.0.9 改为读游戏快照后重新启用）。
+- 刷新间隔 0.5s → 1.0s；面板折叠时 2.0s；`ChoreProvider` 列表缓存 3 秒（切星球立即重扫）；`L.Chinese` 语言判断缓存 2 秒（不再每帧多次调用 `Localization`）。
+
 ## v1.0.7 — 2026-12-26
 
 - **修复**：`TaskListOverlay` 的 `restList` 字段初始化仍是 `new List<string>()`，导致编译错误 `CS0029`；已改为 `new List<RestEntry>()`。

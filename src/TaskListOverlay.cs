@@ -54,6 +54,7 @@ namespace ColonyTaskList
         private static Vector2 panelPos = new Vector2(float.NaN, float.NaN);
         private static Vector2 scroll;
         private static float nextRefresh;
+        private static float lastPanelClickTime = -999f;
         private static int rowCount;
         private static int activeCount;
         private static int pendingCount;
@@ -109,6 +110,12 @@ namespace ColonyTaskList
         private GUIStyle blockedStyle;
         private GUIStyle reasonStyle;
 
+        /// <summary>1.0.9：刚在面板上按过鼠标键（0.25 秒内）；配合 PointerOverPanel 做点击防穿透的保险。</summary>
+        public static bool RecentPanelClick
+        {
+            get { return Time.unscaledTime - lastPanelClickTime < 0.25f; }
+        }
+
         /// <summary>鼠标当前是否停在任务面板（含标题栏/底栏）上；用于拦截相机滚轮缩放。</summary>
         public static bool PointerOverPanel
         {
@@ -146,7 +153,7 @@ namespace ColonyTaskList
 
             if (visible && Time.unscaledTime >= nextRefresh)
             {
-                nextRefresh = Time.unscaledTime + ModConfig.RefreshInterval;
+                nextRefresh = Time.unscaledTime + (collapsed ? 2f : ModConfig.RefreshInterval);   // 1.0.8：折叠时降频
                 try
                 {
                     Refresh();
@@ -443,6 +450,17 @@ namespace ColonyTaskList
             float listHeight = collapsed ? 0f : (dispCount == 0 ? 34f : Mathf.Min(contentHeight + 2f, maxList));
             float totalHeight = HeaderHeight + listHeight + (collapsed ? 0f : FooterHeight);
             panelRect = new Rect(panelPos.x, panelPos.y, ModConfig.PanelWidth, totalHeight);
+
+            // 1.0.9：只要在面板矩形内按下/按住/松开鼠标，就记录一次“面板点击”，
+            // 让 ClickGuard 即使遇到坐标/时序偏差也能吞掉这次世界点击。
+            Vector2 logicalMouse = new Vector2(Input.mousePosition.x / scale, (Screen.height - Input.mousePosition.y) / scale);
+            if (panelRect.Contains(logicalMouse) &&
+                (Input.GetMouseButton(0) || Input.GetMouseButton(1) ||
+                 Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) ||
+                 Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1)))
+            {
+                lastPanelClickTime = Time.unscaledTime;
+            }
 
             Matrix4x4 oldMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));

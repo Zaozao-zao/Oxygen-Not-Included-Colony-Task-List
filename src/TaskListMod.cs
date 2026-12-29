@@ -9,13 +9,17 @@ namespace ColonyTaskList
     /// <summary>全局配置：改快捷键、面板宽度、刷新间隔都在这里。</summary>
     public static class ModConfig
     {
-        public const string Version = "1.0.7";
+        public const string Version = "1.0.9";
 
         // 缺氧的 F1–F11 被原版概览页占用（F6 就是管道概览），所以用 Ctrl+T。
         public const KeyCode ToggleKey = KeyCode.T;
         public const bool ToggleNeedsCtrl = true;
 
-        public const float RefreshInterval = 0.5f;
+        // 1.0.9：改用游戏自己算好的前置条件快照判断「无法到达」，不再额外寻路（零寻路开销）。
+        // 如遇极端性能问题可改为 false（只是不显示「无法到达」这一种原因）。
+        public const bool EnableReachabilityCheck = true;
+
+        public const float RefreshInterval = 1.0f;   // 1.0.7 为 0.5f
         public const float PanelWidth = 372f;
         public const int MaxRows = 300;   // 单个分类展开后最多显示的任务数
     }
@@ -23,19 +27,29 @@ namespace ColonyTaskList
     /// <summary>双语文本：跟随游戏语言（中文环境用中文，其余用英文）。</summary>
     public static class L
     {
+        // 1.0.8：语言判断缓存 2 秒，避免 IMGUI 每帧多次调用 Localization。
+        private static bool cachedChinese;
+        private static float nextLangCheck;
+
         public static bool Chinese
         {
             get
             {
-                try
+                float now = Time.unscaledTime;
+                if (now >= nextLangCheck)
                 {
-                    string code = Localization.GetCurrentLanguageCode();
-                    return !string.IsNullOrEmpty(code) && code.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+                    nextLangCheck = now + 2f;
+                    try
+                    {
+                        string code = Localization.GetCurrentLanguageCode();
+                        cachedChinese = !string.IsNullOrEmpty(code) && code.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+                    }
+                    catch (Exception)
+                    {
+                        cachedChinese = false;
+                    }
                 }
-                catch (Exception)
-                {
-                    return false;
-                }
+                return cachedChinese;
             }
         }
 
@@ -104,7 +118,7 @@ namespace ColonyTaskList
         {
             try
             {
-                if (!TaskListOverlay.PointerOverPanel || e == null) return false;
+                if (!(TaskListOverlay.PointerOverPanel || TaskListOverlay.RecentPanelClick) || e == null) return false;
                 return e.IsAction(global::Action.MouseLeft)
                     || e.IsAction(global::Action.ShiftMouseLeft)
                     || e.IsAction(global::Action.MouseRight);
@@ -119,7 +133,7 @@ namespace ColonyTaskList
         {
             get
             {
-                try { return TaskListOverlay.PointerOverPanel; }
+                try { return TaskListOverlay.PointerOverPanel || TaskListOverlay.RecentPanelClick; }
                 catch (Exception) { return false; }
             }
         }
@@ -152,6 +166,35 @@ namespace ColonyTaskList
         private static bool Prefix()
         {
             return !ClickGuard.OverPanel;
+        }
+    }
+
+    /// <summary>1.0.9 最强兜底：在输入分发层就吞掉面板上的鼠标左右键，任何工具都收不到这次点击。</summary>
+    [HarmonyPatch(typeof(KInputHandler), "HandleKeyDown")]
+    public static class InputHandlerDownBlockPatch
+    {
+        private static bool Prefix(KButtonEvent __0)
+        {
+            return !ClickGuard.Blocked(__0);
+        }
+    }
+
+    [HarmonyPatch(typeof(KInputHandler), "HandleKeyUp")]
+    public static class InputHandlerUpBlockPatch
+    {
+        private static bool Prefix(KButtonEvent __0)
+        {
+            return !ClickGuard.Blocked(__0);
+        }
+    }
+
+    /// <summary>1.0.9 兜底：鼠标在面板上时禁止当前工具（SelectTool 等）的 OnKeyDown 处理。</summary>
+    [HarmonyPatch(typeof(InterfaceTool), "OnKeyDown")]
+    public static class InterfaceToolKeyBlockPatch
+    {
+        private static bool Prefix(KButtonEvent __0)
+        {
+            return !ClickGuard.Blocked(__0);
         }
     }
 }

@@ -90,7 +90,7 @@ $fp = New-Object System.Drawing.Pen((New-Color 255 255 255 46), 1.2)
 $g.DrawPath($fp, $frame); $fp.Dispose(); $frame.Dispose()
 
 # small floating tag above card ("实机界面 / IN-GAME UI")
-$tagText = '实机界面  ·  v1.0.7'
+$tagText = '实机界面  ·  v1.0.9'
 $tagFont = New-Object System.Drawing.Font('Microsoft YaHei', 17, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
 $tagSize = $g.MeasureString($tagText, $tagFont)
 $tagW = [single]($tagSize.Width + 28); $tagH = [single]34
@@ -203,7 +203,7 @@ $footFont = New-Object System.Drawing.Font('Microsoft YaHei', 19, [System.Drawin
 $f1 = New-Object System.Drawing.SolidBrush($muted)
 Draw-Text 'Steam 创意工坊  ·  搜索「缺氧：任务列表」' $footFont $f1 $left 834
 $f1.Dispose()
-$tag = 'Oxygen Not Included   ·   v1.0.7   ·   不写存档'
+$tag = 'Oxygen Not Included   ·   v1.0.9   ·   不写存档'
 $ts = $g.MeasureString($tag, $footFont)
 $f2 = New-Object System.Drawing.SolidBrush((New-Color 132 148 162))
 Draw-Text $tag $footFont $f2 (($cardX - 70) - $ts.Width) 834

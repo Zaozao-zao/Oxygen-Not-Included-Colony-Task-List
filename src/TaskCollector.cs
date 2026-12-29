@@ -44,7 +44,16 @@ namespace ColonyTaskList
         private static readonly HashSet<int> activeIds = new HashSet<int>();
         private static readonly List<ChoreProvider> providers = new List<ChoreProvider>();
         private static readonly List<ChoreConsumer> consumers = new List<ChoreConsumer>();
-        private static readonly Dictionary<int, ReachInfo> reachCache = new Dictionary<int, ReachInfo>();
+        // 1.0.9：只读游戏自己的前置条件快照（ChoreConsumer.GetFailedPreconditionContexts / GetSuceededPreconditionContexts）
+        // 来判断「无法到达」，不再调用 GetNavigationCost 额外寻路。
+        private static readonly HashSet<int> snapshotSucceeded = new HashSet<int>();
+        private static readonly HashSet<int> snapshotReachFailed = new HashSet<int>();
+        private static readonly Dictionary<int, string[]> precondIdCache = new Dictionary<int, string[]>();
+        private static HashSet<string> reachPrecondIds;
+        // 1.0.8：缓存 ChoreProvider 列表，不再每次刷新都 FindObjectsByType 扫全场
+        private static ChoreProvider[] cachedProviders = new ChoreProvider[0];
+        private static float providersRefreshedAt = -999f;
+        private static int providersWorldId = -1;
 
         // 休息/个人事务类 Chore 的 Id（对应 STRINGS.DUPLICANTS.CHORES.<Id>.NAME）
         private static readonly HashSet<string> RestIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -61,6 +70,7 @@ namespace ColonyTaskList
             activeIds.Clear();
             restList.Clear();
             GatherConsumers(worldId);
+            GatherSnapshots();
 
             CollectActive(worldId, rows, restList, ref count);
             CollectPending(worldId, rows, ref count);
@@ -84,6 +94,100 @@ namespace ColonyTaskList
                     if (ClusterUtil.GetMyWorldId(identity.gameObject) != worldId) continue;
                     ChoreConsumer consumer = identity.GetComponent<ChoreConsumer>();
                     if (consumer != null) consumers.Add(consumer);
+                }
+                catch (Exception) { }
+            }
+        }
+
+        // 1.0.9：读取游戏自己给每个复制人算好的前置条件快照，收集：
+        //  - snapshotSucceeded：至少有一个复制人通过了全部前置条件（能执行/能到达）的任务 id
+        //  - snapshotReachFailed：失败的前置条件正好是 CanMoveTo*（走不到）的任务 id
+        private static HashSet<string> GetReachPrecondIds()
+        {
+            if (reachPrecondIds != null) return reachPrecondIds;
+            reachPrecondIds = new HashSet<string>();
+            try
+            {
+                var cp = ChorePreconditions.instance;
+                if (cp != null)
+                {
+                    if (!string.IsNullOrEmpty(cp.CanMoveTo.id)) reachPrecondIds.Add(cp.CanMoveTo.id);
+                    if (!string.IsNullOrEmpty(cp.CanMoveToCell.id)) reachPrecondIds.Add(cp.CanMoveToCell.id);
+                    if (!string.IsNullOrEmpty(cp.CanMoveToDynamicCell.id)) reachPrecondIds.Add(cp.CanMoveToDynamicCell.id);
+                    if (!string.IsNullOrEmpty(cp.CanMoveToDynamicCellUntilBegun.id)) reachPrecondIds.Add(cp.CanMoveToDynamicCellUntilBegun.id);
+                }
+            }
+            catch (Exception) { }
+            return reachPrecondIds;
+        }
+
+        private static void GatherSnapshots()
+        {
+            snapshotSucceeded.Clear();
+            snapshotReachFailed.Clear();
+            precondIdCache.Clear();
+            if (!ModConfig.EnableReachabilityCheck) return;
+            HashSet<string> reachIds = GetReachPrecondIds();
+            if (reachIds.Count == 0) return;
+
+            for (int i = 0; i < consumers.Count; i++)
+            {
+                ChoreConsumer consumer = consumers[i];
+                if (consumer == null) continue;
+                try
+                {
+                    var okList = consumer.GetSuceededPreconditionContexts();
+                    if (okList != null)
+                    {
+                        for (int j = 0; j < okList.Count; j++)
+                        {
+                            Chore c = okList[j].chore;
+                            if (c == null || c.isNull) continue;
+                            try { snapshotSucceeded.Add(c.id); } catch (Exception) { }
+                        }
+                    }
+                }
+                catch (Exception) { }
+                try
+                {
+                    var failList = consumer.GetFailedPreconditionContexts();
+                    if (failList != null)
+                    {
+                        for (int j = 0; j < failList.Count; j++)
+                        {
+                            var ctx = failList[j];
+                            Chore c = ctx.chore;
+                            if (c == null || c.isNull) continue;
+                            int fidx = ctx.failedPreconditionId;
+                            if (fidx < 0) continue;
+                            int cid;
+                            try { cid = c.id; } catch (Exception) { continue; }
+                            string[] ids;
+                            if (!precondIdCache.TryGetValue(cid, out ids))
+                            {
+                                ids = null;
+                                try
+                                {
+                                    var pres = c.GetPreconditions();
+                                    if (pres != null)
+                                    {
+                                        ids = new string[pres.Count];
+                                        for (int k = 0; k < pres.Count; k++)
+                                        {
+                                            try { ids[k] = pres[k].condition.id; } catch (Exception) { ids[k] = null; }
+                                        }
+                                    }
+                                }
+                                catch (Exception) { ids = null; }
+                                if (precondIdCache.Count > 4000) precondIdCache.Clear();
+                                precondIdCache[cid] = ids;
+                            }
+                            if (ids != null && fidx < ids.Length && ids[fidx] != null && reachIds.Contains(ids[fidx]))
+                            {
+                                snapshotReachFailed.Add(cid);
+                            }
+                        }
+                    }
                 }
                 catch (Exception) { }
             }
@@ -174,7 +278,6 @@ namespace ColonyTaskList
 
         private static void CollectPending(int worldId, List<TaskRow> rows, ref int count)
         {
-            int reachBudget = 30;
             string reasonInvalid = L.Pick("条件不满足", "Blocked");
             string reasonNoDupe = L.Pick("无复制人", "No duplicant");
             string reasonNoWorker = L.Pick("无人可执行", "No worker");
@@ -188,20 +291,25 @@ namespace ColonyTaskList
             }
             catch (Exception) { }
 
-            try
+            // 1.0.8：ChoreProvider 列表缓存 3 秒（切换星球立即重扫），避免每次刷新都全场景 FindObjectsByType
+            float nowProviders = Time.unscaledTime;
+            if (providersWorldId != worldId || nowProviders >= providersRefreshedAt)
             {
-                var found = UnityEngine.Object.FindObjectsByType<ChoreProvider>(
-                    FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                if (found != null)
+                providersWorldId = worldId;
+                providersRefreshedAt = nowProviders + 3f;
+                try
                 {
-                    for (int i = 0; i < found.Length; i++)
-                    {
-                        ChoreProvider p = found[i];
-                        if (p != null && !providers.Contains(p)) providers.Add(p);
-                    }
+                    var found = UnityEngine.Object.FindObjectsByType<ChoreProvider>(
+                        FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                    cachedProviders = found ?? new ChoreProvider[0];
                 }
+                catch (Exception) { cachedProviders = new ChoreProvider[0]; }
             }
-            catch (Exception) { }
+            for (int i = 0; i < cachedProviders.Length; i++)
+            {
+                ChoreProvider p = cachedProviders[i];
+                if (p != null && !providers.Contains(p)) providers.Add(p);
+            }
 
             for (int pi = 0; pi < providers.Count; pi++)
             {
@@ -284,7 +392,9 @@ namespace ColonyTaskList
                             row.Reason = reasonNoWorker;
                             continue;
                         }
-                        if (row.HasCell && !CanReachAny(choreId, row.Cell, ref reachBudget))
+                        // 1.0.9：只读游戏自己的前置条件快照判断「无法到达」，不做任何额外寻路。
+                        if (ModConfig.EnableReachabilityCheck && choreId >= 0
+                            && snapshotReachFailed.Contains(choreId) && !snapshotSucceeded.Contains(choreId))
                         {
                             row.Blocked = true;
                             row.Reason = reasonUnreachable;
@@ -433,54 +543,6 @@ namespace ColonyTaskList
                 catch (Exception) { return true; }
             }
             return false;
-        }
-
-        private sealed class ReachInfo
-        {
-            public bool Reachable;
-            public float Expire;
-        }
-
-        // 是否至少有一个复制人能寻路到达该格子；结果按任务 id 缓存 3 秒，每次刷新最多新算 30 条
-        private static bool CanReachAny(int choreId, int cell, ref int budget)
-        {
-            float now = Time.unscaledTime;
-            ReachInfo info;
-            bool cached = reachCache.TryGetValue(choreId, out info);
-            if (cached && now < info.Expire) return info.Reachable;
-            if (budget <= 0) return !cached || info.Reachable;
-            budget--;
-
-            bool ok = false;
-            bool evaluated = false;
-            for (int i = 0; i < consumers.Count; i++)
-            {
-                ChoreConsumer consumer = consumers[i];
-                if (consumer == null) continue;
-                try
-                {
-                    int cost;
-                    if (consumer.GetNavigationCost(cell, out cost))
-                    {
-                        ok = true;
-                        evaluated = true;
-                        break;
-                    }
-                    evaluated = true;
-                }
-                catch (Exception) { }
-            }
-            if (!evaluated) ok = true;   // 接口异常时不误报为不可达
-
-            if (!cached)
-            {
-                if (reachCache.Count > 4000) reachCache.Clear();
-                info = new ReachInfo();
-                reachCache[choreId] = info;
-            }
-            info.Reachable = ok;
-            info.Expire = now + 3f;
-            return ok;
         }
 
         public static void Sort(List<TaskRow> rows, int count)
