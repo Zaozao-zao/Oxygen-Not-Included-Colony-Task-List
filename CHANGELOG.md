@@ -2,6 +2,23 @@
 
 所有版本均为同一模组 `staticID: "ColonyTaskList"`；Steam 创意工坊条目与本地存档不受升级影响。
 
+## v1.0.11 — 2026-12-31
+
+- **暂停刷新更合理**：v1.0.10 把暂停时的刷新间隔降到 5 秒，但暂停期间仍可取消/调整订单，恢复后也要等 5 秒才刷新。1.0.11 改为暂停时 **2 秒**一次，并在**暂停/恢复切换的瞬间立即刷新一次**（`lastPaused` 边沿检测）。
+- **高分屏坐标修正**：`Draw` 里拖标题、滚动条点击/拖动、滚轮命中原本拿 `Event.mousePosition`（屏幕像素）与经 `scale` 换算的逻辑矩形比较，在 1440p/4K 等 `scale > 1` 屏幕上会错位。现在全部改用 `mouseLogical`（已按 `scale` 换算），高分屏也能正常拖标题与滚动条。
+- **点击手感恢复**：v1.0.10 改手动命中后变成鼠标按下即跳转/折叠，按下后拖走也会误触。现在恢复为旧 `GUI.Button` 的手感：`MouseDown` 只记录按在内容行上（`pressInList` 并吞掉事件），`MouseUp` 时仍在内容行上才执行（`HitRowIndex` 命中函数），按下后拖走再松开不触发。
+- 封面版本标记更新为 v1.0.11；本机编译通过并实测。
+
+## v1.0.10 — 2026-12-31
+
+- **性能微优化**（面向集成显卡/办公本，按每帧开销优先）：
+  - 内容区每行一个的隐形 `GUI.Button` 改为手动命中检测（不再为每行控件分配 IMGUI ID、判定悬停/按下状态）；
+  - `OnGUI` 每帧只读一次 `Input.mousePosition`，存为 `mouseLogical` 给 `Draw` 复用；点击状态改用 `Event.current` 判断；
+  - `GameUpdatePatch` 缓存已挂载的 `TaskListOverlay` 引用，不再每帧 `GetComponent`；
+  - 去掉 `GatherSnapshots` 开头每次清空 `precondIdCache` 的 `Clear()`（`Chore.id` 来自静态 `nextId`、单调递增不复用），前置条件 ID 缓存真正跨刷新生效；
+  - `IsRest` / `IsReal` 增加 `ChoreType` 字典缓存（`ChoreType` 是永久单例，结果不变）；
+  - 游戏暂停时刷新间隔 1 秒 → 5 秒（1.0.11 已调整为 2 秒 + 切换瞬间刷新）。
+
 ## v1.0.9 — 2026-12-29
 
 - **恢复「无法完成」分类**：v1.0.8 为修卡顿把「无法到达」整类关掉后，大多数被封住的任务不再被归入「无法完成」，分类看起来像消失了。1.0.9 改为**只读游戏自己的前置条件快照**判定：遍历每个复制人的 `ChoreConsumer.GetSuceededPreconditionContexts()` / `GetFailedPreconditionContexts()`，用 `failedPreconditionId` 取 `chore.GetPreconditions()[idx].condition.id`，命中 `ChorePreconditions.CanMoveTo / CanMoveToCell / CanMoveToDynamicCell / CanMoveToDynamicCellUntilBegun` 且没有任何复制人成功 → 标为「无法到达」。`GetNavigationCost`、`reachCache` 等自算寻路代码全部删除（**零额外寻路**）。其余原因（条件不满足 / 无人可执行 / 无复制人）保持不变。

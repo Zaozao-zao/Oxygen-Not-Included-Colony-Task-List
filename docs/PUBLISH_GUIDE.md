@@ -1,16 +1,16 @@
 # 发布指南：上传到 Steam 创意工坊 + 发布到 GitHub
 
-> 适用版本：v1.0.9。本仓库 `D:\SteamLibrary\Mod\ColonyTaskList` 已完成文件准备、本地 git 提交、新的 1600×900 封面（`preview.png`，由最新 UI 截图 `docs/screenshot-ui.png` 合成）。  
+> 适用版本：v1.0.11。本仓库 `D:\SteamLibrary\Mod\ColonyTaskList` 已完成文件准备、本地 git 提交、新的 1600×900 封面（`preview.png`，由最新 UI 截图 `docs/screenshot-ui.png` 合成）。  
 > **说明**：Steam 创意工坊上传用的是官方独立工具 **Oxygen Not Included Uploader**（Steam 库 → 工具，AppID `636750`）：游戏主菜单「模组」界面里**没有**上传入口，Steam 网页端也不能直接新建/上传创意工坊物品，必须用这个工具提交；下面的步骤已压缩到最少。
 
 ---
 
 ## 0. 先确认成品是好的
 
-- 成品目录（已构建）：`D:\SteamLibrary\Mod\TaskListMod\v1.0.9\build\ColonyTaskList`  
+- 成品目录（已构建）：`D:\SteamLibrary\Mod\TaskListMod\v1.0.11\build\ColonyTaskList`  
   里面应有 `ColonyTaskList.dll`、`mod.yaml`、`mod_info.yaml`、`preview.png` 四个文件（封面已同步为最新 1600×900 版）。
 - 进游戏实测过：能显示面板、能折叠、能跳转。
-- 也可以在本仓库根目录 `D:\SteamLibrary\Mod\ColonyTaskList` 运行 `Build.cmd`：会用仓库里的 `src\` 与 `preview.png` 重新编译并安装，产物在 `build\ColonyTaskList\`（与 `TaskListMod\v1.0.9\build\ColonyTaskList` 等价，二选一即可）。
+- 也可以在本仓库根目录 `D:\SteamLibrary\Mod\ColonyTaskList` 运行 `Build.cmd`：会用仓库里的 `src\` 与 `preview.png` 重新编译并安装，产物在 `build\ColonyTaskList\`（与 `TaskListMod\v1.0.11\build\ColonyTaskList` 等价，二选一即可）。
 - 想换封面：替换 `docs\screenshot-ui.png`（最新的面板实机截图）后运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-preview.ps1`，会重新生成 1600×900 的 `preview.png`。
 
 ---
@@ -30,16 +30,16 @@
 **上传步骤**
 
 1. 先双击 `D:\SteamLibrary\Mod\ColonyTaskList\tools\upload-prep.cmd`：它会把工坊描述复制到剪贴板，并打开仓库与成品文件夹（省得手动找路径、手动全选复制）。
-2. **更新已有物品（1.0.9 起）**：在上传工具左侧「Your mods on Steam Workshop」列表里点选已发布的「缺氧：任务列表…」（即 `id=3863500315` 那个），它会打开同一个 Edit Mod 窗口；**不要点 Add**（会新建重复物品；若误建，请到创意工坊「我的物品」删掉新条目，保留 `3863500315`）。首次发布才点「Add」。按下表逐项填写：
+2. **更新已有物品（1.0.11 起）**：在上传工具左侧「Your mods on Steam Workshop」列表里点选已发布的「缺氧：任务列表…」（即 `id=3863500315` 那个），它会打开同一个 Edit Mod 窗口；**不要点 Add**（会新建重复物品；若误建，请到创意工坊「我的物品」删掉新条目，保留 `3863500315`）。首次发布才点「Add」。按下表逐项填写：
 
 | 上传工具字段 | 填写内容 |
 |---|---|
 | 模组名称 / Mod Name | `缺氧：任务列表 \| Oxygen Not Included: Colony Task List` |
 | 模组描述 / Mod Description | 直接 **Ctrl+V 粘贴**（`tools\upload-prep.cmd` 已把 `docs\workshop-description.txt` 放进剪贴板；也可手动打开该文件全选复制） |
-| 内容文件夹路径 / Content Folder Path | `D:\SteamLibrary\Mod\TaskListMod\v1.0.9\build\ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D:\SteamLibrary\Mod\ColonyTaskList\build\ColonyTaskList`） |
+| 内容文件夹路径 / Content Folder Path | `D:\SteamLibrary\Mod\TaskListMod\v1.0.11\build\ColonyTaskList`（若跑过仓库的 `Build.cmd`，也可用 `D:\SteamLibrary\Mod\ColonyTaskList\build\ColonyTaskList`） |
 | 预览图文件路径 / Preview Image Path | `D:\SteamLibrary\Mod\ColonyTaskList\preview.png`（**1600×900 封面**）；如果工具报尺寸不符/要求正方形，改用 `D:\SteamLibrary\Mod\ColonyTaskList\preview-512.png`（512×512） |
 | 共享类型 / Share Type | `公开`（Public，所有玩家可见） |
-| 版本号 / Version Number | `1.0.9` |
+| 版本号 / Version Number | `1.0.11` |
 
 3. 点「上传 / Submit」，等出现「模组上传成功」。
 4. 用浏览器打开 Steam → 社区 → 创意工坊 → **我的物品**（Your Workshop Files）：
@@ -98,12 +98,12 @@ git push -u origin main
 ### 2.4 发布 Release（挂成品包）
 
 1. 仓库页右侧 **Releases** → **Create a new release**（或 Draft a new release）。
-2. **Choose a tag**：输入 `v1.0.9` → 点 “Create new tag: v1.0.9 on publish”。
-3. **Release title**：`v1.0.9 · 性能修复：大存档卡顿、无法完成恢复`
-4. **描述**：复制 [CHANGELOG.md](../CHANGELOG.md) 的 v1.0.9 条目（或直接用下面给好的 Release 说明）。
-5. **Attach binaries**：把 `D:\SteamLibrary\Mod\ColonyTaskList\release\ColonyTaskList-v1.0.9.zip` 拖进上传框。
+2. **Choose a tag**：输入 `v1.0.11` → 点 “Create new tag: v1.0.11 on publish”。
+3. **Release title**：`v1.0.11 · 性能与交互修正：暂停刷新、高分屏坐标、点击手感`
+4. **描述**：复制 [CHANGELOG.md](../CHANGELOG.md) 的 v1.0.11 条目（或直接用下面给好的 Release 说明）。
+5. **Attach binaries**：把 `D:\SteamLibrary\Mod\ColonyTaskList\release\ColonyTaskList-v1.0.11.zip` 拖进上传框。
 6. 点 **Publish release**。
-7. 链接已回填完成（v1.0.9）：工坊物品 `https://steamcommunity.com/sharedfiles/filedetails/?id=3863500315`（visibility=0 公开）已写入 `README.md` 顶栏与安装段；`docs\workshop-description.txt` 末尾已写入 GitHub 仓库地址 `https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List`。本次 v1.0.9 发布前已验证：Build 出 `v1.0.9\build\ColonyTaskList`、`ColonyTaskList-v1.0.9.zip` 已打包（workshop 内容文件夹改指 `v1.0.9\build\ColonyTaskList`，版本号 1.0.9）。
+7. 链接已回填完成（v1.0.11）：工坊物品 `https://steamcommunity.com/sharedfiles/filedetails/?id=3863500315`（visibility=0 公开）已写入 `README.md` 顶栏与安装段；`docs\workshop-description.txt` 末尾已写入 GitHub 仓库地址 `https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List`。本次 v1.0.11 发布前已验证：Build 出 `v1.0.11\build\ColonyTaskList`、`ColonyTaskList-v1.0.11.zip` 已打包（workshop 内容文件夹改指 `v1.0.11\build\ColonyTaskList`，版本号 1.0.11）。
 8. 提交并推送：
 
 ```bat

@@ -44,19 +44,21 @@
   - 无复制人：当前星球没有存活复制人
 · 快捷键为什么不是 F 键？缺氧原版 F1–F11 已被概览页占用（F6=管道），所以用 Ctrl+T。
 · 会坏档吗？不会写入存档，也不改变游戏模拟；不参与联机同步。
-· 会不会卡顿？不会。v1.0.9 起「无法到达」只读游戏自带判定，不再自己寻路；刷新 1 秒/次（面板折叠 2 秒），隐藏面板（Ctrl+T）后完全停止刷新。
+· 会不会卡顿？不会。v1.0.9 起「无法到达」只读游戏自带判定，不再自己寻路；刷新 1 秒/次（面板折叠或游戏暂停时 2 秒，暂停/恢复瞬间立即刷新），隐藏面板（Ctrl+T）后完全停止刷新。
 
 
 【English】
-"Colony Task List" is a single-player UI mod for Oxygen Not Included. It adds a translucent floating panel listing your colony's tasks sorted by priority (1–9), with Active / Next / Blocked states — blocked tasks are grouped separately with the reason written in red (unreachable, conditions unmet, no permitted worker, no duplicant). Identical task types fold into clickable groups (e.g. ▶ Dig ×5); resting duplicants are listed by name only. Hover a row to highlight it, click a row (or a resting duplicant's name) to jump the camera there. The panel captures mouse clicks and scroll-wheel so nothing behind it gets selected or zoomed. Toggle with Ctrl+T. Client-side and read-only: no save edits, no gameplay changes. Chinese / English UI follows the game language. Since v1.0.9, blocked-reason detection ("unreachable") reads the game's own precondition snapshots instead of running any pathfinding, and clicks inside the panel are swallowed at the input-dispatch layer so they never reach the world underneath.
+"Colony Task List" is a single-player UI mod for Oxygen Not Included. It adds a translucent floating panel listing your colony's tasks sorted by priority (1–9), with Active / Next / Blocked states — blocked tasks are grouped separately with the reason written in red (unreachable, conditions unmet, no permitted worker, no duplicant). Identical task types fold into clickable groups (e.g. ▶ Dig ×5); resting duplicants are listed by name only. Hover a row to highlight it, click a row (or a resting duplicant's name) to jump the camera there. The panel captures mouse clicks and scroll-wheel so nothing behind it gets selected or zoomed. Toggle with Ctrl+T. Client-side and read-only: no save edits, no gameplay changes. Chinese / English UI follows the game language. Since v1.0.9, blocked-reason detection ("unreachable") reads the game's own precondition snapshots instead of running any pathfinding, and clicks inside the panel are swallowed at the input-dispatch layer so they never reach the world underneath. v1.0.10/1.0.11 are performance and polish updates: fewer per-frame IMGUI widgets, cached lookups, 2 s refresh while paused (instant refresh on pause/resume), high-DPI-safe mouse handling, and click activates on release.
 
 
 【更新记录】
-v1.0.9（最新）：恢复「无法完成」分类——「无法到达」改为只读取游戏自身的前置条件快照，不再自己寻路（不卡顿）；修复点击任务面板仍会误选下方地图物件的问题。
+v1.0.11（最新）：暂停时 2 秒刷新且暂停/恢复瞬间立即刷新；修复 1440p/4K 等高分辨率下拖标题/滚动条/滚轮错位；点击恢复「按下并在行内松开才触发」，不再误触。
+v1.0.10：性能微优化——去掉每行隐形按钮、每帧只读一次鼠标坐标、缓存面板组件与 ChoreType/前置条件判定，降低每帧占用。
+v1.0.9：恢复「无法完成」分类——「无法到达」改为只读取游戏自身的前置条件快照，不再自己寻路（不卡顿）；修复点击任务面板仍会误选下方地图物件的问题。
 v1.0.8：性能大修——解决大存档掉到 8 FPS 的卡顿问题（刷新改为 1 秒/次、不再自己寻路、缓存场景查询与语言判断）。
 
 
 【版本与反馈】
-当前版本：1.0.9 ｜ 联机协议：不适用（单机）｜ 适用：Windows Steam 版《缺氧》
+当前版本：1.0.11 ｜ 联机协议：不适用（单机）｜ 适用：Windows Steam 版《缺氧》
 更新日志与源码：https://github.com/Zaozao-zao/Oxygen-Not-Included-Colony-Task-List
 问题反馈：欢迎在 GitHub Issues 或创意工坊留言，附上 Player.log 中 [ColonyTaskList] 相关行。

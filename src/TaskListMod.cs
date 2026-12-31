@@ -9,7 +9,7 @@ namespace ColonyTaskList
     /// <summary>全局配置：改快捷键、面板宽度、刷新间隔都在这里。</summary>
     public static class ModConfig
     {
-        public const string Version = "1.0.9";
+        public const string Version = "1.0.11";
 
         // 缺氧的 F1–F11 被原版概览页占用（F6 就是管道概览），所以用 Ctrl+T。
         public const KeyCode ToggleKey = KeyCode.T;
@@ -80,12 +80,19 @@ namespace ColonyTaskList
     [HarmonyPatch(typeof(Game), "Update")]
     public static class GameUpdatePatch
     {
+        // 1.0.10：缓存已挂载的面板组件引用，避免每帧调用 GetComponent 遍历组件数组。
+        // 用 Unity 重载的 == null 判断，被销毁的组件会正确判为 null，换存档后仍会自动重挂。
+        private static TaskListOverlay attachedOverlay;
+
         private static void Postfix(Game __instance)
         {
             if (__instance == null) return;
-            if (__instance.GetComponent<TaskListOverlay>() == null)
+            if (attachedOverlay != null) return;
+
+            attachedOverlay = __instance.GetComponent<TaskListOverlay>();
+            if (attachedOverlay == null)
             {
-                __instance.gameObject.AddComponent<TaskListOverlay>();
+                attachedOverlay = __instance.gameObject.AddComponent<TaskListOverlay>();
                 Debug.Log("[ColonyTaskList] overlay attached");
             }
         }

@@ -55,6 +55,8 @@ namespace ColonyTaskList
         private static Vector2 scroll;
         private static float nextRefresh;
         private static float lastPanelClickTime = -999f;
+        // 1.0.10：每帧只读一次鼠标坐标，OnGUI 算好后存这里，Draw 直接复用。
+        private static Vector2 mouseLogical;
         private static int rowCount;
         private static int activeCount;
         private static int pendingCount;
@@ -64,6 +66,9 @@ namespace ColonyTaskList
         private static string summaryText = "";
         private static string footerText = "";
         private static string pendingToggle;
+        // 1.0.11：暂停状态边沿检测 + 内容区“按下→松开”两阶段点击
+        private static bool lastPaused;
+        private static bool pressInList;
 
         // 配色：低透明度深色 + 琥珀强调
         private static readonly Color ColBg = new Color(0.085f, 0.105f, 0.135f, 0.72f);
@@ -151,9 +156,18 @@ namespace ColonyTaskList
                 ToggleVisible();
             }
 
+            // 1.0.11：暂停/恢复的瞬间立即刷新一次（1.0.10 要等下一次 5 秒定时才能看到变化）。
+            bool paused = IsGamePaused();
+            if (paused != lastPaused)
+            {
+                lastPaused = paused;
+                nextRefresh = 0f;
+            }
+
             if (visible && Time.unscaledTime >= nextRefresh)
             {
-                nextRefresh = Time.unscaledTime + (collapsed ? 2f : ModConfig.RefreshInterval);   // 1.0.8：折叠时降频
+                // 1.0.11：暂停时仍可取消/调整订单，列表需要跟着变，降频改为 2 秒（1.0.10 为 5 秒）。
+                nextRefresh = Time.unscaledTime + (paused ? 2f : (collapsed ? 2f : ModConfig.RefreshInterval));
                 try
                 {
                     Refresh();
@@ -169,6 +183,20 @@ namespace ColonyTaskList
             }
         }
 
+        // 1.0.10：读取游戏自身的暂停状态；读不到就按「未暂停」处理，不影响原有刷新节奏。
+        private static bool IsGamePaused()
+        {
+            try
+            {
+                SpeedControlScreen speed = SpeedControlScreen.Instance;
+                return speed != null && speed.IsPaused;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private static bool TogglePressed()
         {
             if (!Input.GetKeyDown(ModConfig.ToggleKey)) return false;
@@ -179,6 +207,7 @@ namespace ColonyTaskList
         private static void ToggleVisible()
         {
             visible = !visible;
+            pressInList = false;
             PlayerPrefs.SetInt(PrefVisible, visible ? 1 : 0);
             if (visible) nextRefresh = 0f;
         }
@@ -451,13 +480,19 @@ namespace ColonyTaskList
             float totalHeight = HeaderHeight + listHeight + (collapsed ? 0f : FooterHeight);
             panelRect = new Rect(panelPos.x, panelPos.y, ModConfig.PanelWidth, totalHeight);
 
+            // 1.0.10：鼠标坐标每帧只读一次（Input.mousePosition 是跨托管/非托管边界的 native call），
+            // 存成静态字段给 Draw 复用；点击状态改用 Event.current 判断，不再连问 6 次 Input.GetMouseButton。
+            // 坐标仍用 Input.mousePosition 换算：此处的 GUI.matrix 尚未缩放，用 Event.mousePosition
+            // 会受游戏自身矩阵影响，语义不如 Input 稳定。
+            Vector3 rawMouse = Input.mousePosition;
+            mouseLogical = new Vector2(rawMouse.x / scale, (Screen.height - rawMouse.y) / scale);
+
             // 1.0.9：只要在面板矩形内按下/按住/松开鼠标，就记录一次“面板点击”，
             // 让 ClickGuard 即使遇到坐标/时序偏差也能吞掉这次世界点击。
-            Vector2 logicalMouse = new Vector2(Input.mousePosition.x / scale, (Screen.height - Input.mousePosition.y) / scale);
-            if (panelRect.Contains(logicalMouse) &&
-                (Input.GetMouseButton(0) || Input.GetMouseButton(1) ||
-                 Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1) ||
-                 Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1)))
+            Event e0 = Event.current;
+            if (e0 != null && panelRect.Contains(mouseLogical) &&
+                (e0.type == EventType.MouseDown || e0.type == EventType.MouseUp || e0.type == EventType.MouseDrag) &&
+                (e0.button == 0 || e0.button == 1))
             {
                 lastPanelClickTime = Time.unscaledTime;
             }
@@ -479,18 +514,21 @@ namespace ColonyTaskList
             Rect header = new Rect(panelRect.x, panelRect.y, panelRect.width, HeaderHeight);
             Rect foldRect = new Rect(panelRect.x + 2f, panelRect.y + 2f, 40f, 32f);
 
+            // 1.0.11：事件坐标是屏幕像素，而面板矩形是经 scale 换算的逻辑坐标；统一改用 mouseLogical
+            // （OnGUI 里由 Input.mousePosition / scale 算好），修复 1440p/4K 等 scale>1 时拖标题、
+            // 滚动条与滚轮命中错位的问题。
             Event e = Event.current;
             if (e != null)
             {
-                if (e.type == EventType.MouseDown && e.button == 0 && header.Contains(e.mousePosition) && !foldRect.Contains(e.mousePosition))
+                if (e.type == EventType.MouseDown && e.button == 0 && header.Contains(mouseLogical) && !foldRect.Contains(mouseLogical))
                 {
                     dragging = true;
-                    dragOffset = e.mousePosition - panelPos;
+                    dragOffset = mouseLogical - panelPos;
                     e.Use();
                 }
                 else if (dragging && e.type == EventType.MouseDrag)
                 {
-                    panelPos = e.mousePosition - dragOffset;
+                    panelPos = mouseLogical - dragOffset;
                     ClampPanel(sw, sh);
                     panelRect.x = panelPos.x;
                     panelRect.y = panelPos.y;
@@ -554,7 +592,7 @@ namespace ColonyTaskList
                 }
 
                 Event ev = Event.current;
-                if (ev != null && ev.type == EventType.ScrollWheel && panelRect.Contains(ev.mousePosition))
+                if (ev != null && ev.type == EventType.ScrollWheel && panelRect.Contains(mouseLogical))
                 {
                     scroll.y = Mathf.Clamp(scroll.y + ev.delta.y * 30f, 0f, maxScroll);
                     ev.Use();
@@ -565,22 +603,22 @@ namespace ColonyTaskList
                     if (needBar && ev.type == EventType.MouseDown && ev.button == 0)
                     {
                         Rect thumbHit = new Rect(barRect.x - 4f, thumbY, barRect.width + 8f, thumbH);
-                        if (thumbHit.Contains(ev.mousePosition))
+                        if (thumbHit.Contains(mouseLogical))
                         {
                             scrollDrag = true;
-                            scrollGrab = ev.mousePosition.y - thumbY;
+                            scrollGrab = mouseLogical.y - thumbY;
                             ev.Use();
                         }
-                        else if (barRect.Contains(ev.mousePosition))
+                        else if (barRect.Contains(mouseLogical))
                         {
-                            scroll.y = Mathf.Clamp(scroll.y + (ev.mousePosition.y < thumbY ? -listHeight : listHeight), 0f, maxScroll);
+                            scroll.y = Mathf.Clamp(scroll.y + (mouseLogical.y < thumbY ? -listHeight : listHeight), 0f, maxScroll);
                             ev.Use();
                         }
                     }
                     else if (scrollDrag && ev.type == EventType.MouseDrag)
                     {
                         float travel = Mathf.Max(1f, barRect.height - thumbH);
-                        float t = Mathf.Clamp01((ev.mousePosition.y - scrollGrab - barRect.y) / travel);
+                        float t = Mathf.Clamp01((mouseLogical.y - scrollGrab - barRect.y) / travel);
                         scroll.y = t * maxScroll;
                         ev.Use();
                     }
@@ -599,8 +637,35 @@ namespace ColonyTaskList
                 }
 
                 // 鼠标位置（换算为逻辑坐标，用于行悬停高亮）
-                Vector2 mousePos = new Vector2(Input.mousePosition.x / overlayScale, (Screen.height - Input.mousePosition.y) / overlayScale);
+                // 1.0.10：复用 OnGUI 已算好的 mouseLogical，不再重复读 Input.mousePosition。
+                Vector2 mousePos = mouseLogical;
                 bool mouseInList = mousePos.x >= view.x && mousePos.x <= view.x + contentW && mousePos.y >= view.y && mousePos.y <= view.y + listHeight;
+
+                // 1.0.10：内容区的点击改成手动命中检测，替代原来每行一个隐形 GUI.Button
+                // （Button 每帧要为每个控件分配 ID、判定悬停与按下状态，16 行 × 60 帧 ≈ 每秒 960 次）。
+                // 1.0.11：恢复“按下并在行内松开才触发”的手感（与旧 GUI.Button 一致）：
+                //          MouseDown 只记录按在内容行上并吞掉事件，MouseUp 时仍在内容行上才执行；
+                //          按下后拖走再松开不触发，避免误按即跳转/折叠。
+                // 在进入裁剪区之前先定位命中行，出裁剪区后统一执行，避免裁剪坐标系换算出错。
+                int hitIndex = -1;
+                if (ev != null && ev.button == 0)
+                {
+                    if (ev.type == EventType.MouseDown)
+                    {
+                        pressInList = HitRowIndex(mousePos, view, listHeight) >= 0;
+                        if (pressInList) ev.Use();
+                    }
+                    else if (ev.type == EventType.MouseUp)
+                    {
+                        bool wasPress = pressInList;
+                        pressInList = false;
+                        if (wasPress)
+                        {
+                            hitIndex = HitRowIndex(mousePos, view, listHeight);
+                            if (hitIndex >= 0) ev.Use();
+                        }
+                    }
+                }
 
                 // 内容区（自绘裁剪 + 手动滚动）
                 GUI.BeginClip(view);
@@ -620,6 +685,29 @@ namespace ColonyTaskList
                     else if (d.Kind == 3) DrawRestNameRow(d, contentW, y, hover);
                 }
                 GUI.EndClip();
+
+                // 1.0.10：执行命中的行点击（分类头 → 折叠/展开；任务行/休息人名行 → 跳转镜头）
+                if (hitIndex >= 0)
+                {
+                    DispRow hd = disp[hitIndex];
+                    if (hd.Kind == 0 || hd.Kind == 1 || hd.Kind == 4)
+                    {
+                        pendingToggle = hd.Key;
+                    }
+                    else if (hd.Kind == 2)
+                    {
+                        if (hd.TaskIndex >= 0 && hd.TaskIndex < rowCount) JumpTo(rows[hd.TaskIndex]);
+                    }
+                    else if (hd.Kind == 3)
+                    {
+                        if (hd.TaskIndex >= 0 && hd.TaskIndex < restList.Count)
+                        {
+                            RestEntry entry = restList[hd.TaskIndex];
+                            if (entry != null && entry.HasCell) JumpCell(entry.Cell);
+                        }
+                    }
+                    if (ev != null) ev.Use();
+                }
 
                 if (pendingToggle != null)
                 {
@@ -643,6 +731,20 @@ namespace ColonyTaskList
             }
         }
 
+        // 1.0.11：鼠标逻辑坐标命中的内容行下标（不在列表内容区内返回 -1），供按下/松开两阶段点击判定复用。
+        private static int HitRowIndex(Vector2 mousePos, Rect view, float listHeight)
+        {
+            if (mousePos.x < view.x || mousePos.x > view.x + view.width - 16f) return -1;
+            if (mousePos.y < view.y || mousePos.y > view.y + listHeight) return -1;
+            float contentY = mousePos.y - view.y + scroll.y;
+            for (int i = 0; i < dispCount; i++)
+            {
+                DispRow d = disp[i];
+                if (contentY >= d.Y && contentY < d.Y + d.Height) return i;
+            }
+            return -1;
+        }
+
         private void DrawRestHeaderRow(DispRow d, float contentW, float y, bool hover)
         {
             Fill(new Rect(0f, y, contentW, d.Height), hover ? ColHover : ColGroupBg);
@@ -652,10 +754,6 @@ namespace ColonyTaskList
             GUI.Label(new Rect(36f, y + 7f, contentW - 164f, 20f), d.Left, groupStyle);
             GUI.Label(new Rect(contentW - 120f, y + 8f, 112f, 18f), d.Right, groupCountStyle);
             Fill(new Rect(0f, y + d.Height - 1f, contentW, 1f), ColDivider);
-            if (GUI.Button(new Rect(0f, y, contentW, d.Height), "", GUIStyle.none))
-            {
-                pendingToggle = d.Key;
-            }
         }
 
         private void DrawRestNameRow(DispRow d, float contentW, float y, bool hover)
@@ -664,14 +762,6 @@ namespace ColonyTaskList
             Fill(new Rect(32f, y + 10f, 5f, 5f), ColAmber);
             GUI.Label(new Rect(44f, y + 2f, contentW - 52f, 18f), d.Left, restListStyle);
             Fill(new Rect(0f, y + d.Height - 1f, contentW, 1f), ColDivider);
-            if (GUI.Button(new Rect(0f, y, contentW, d.Height), "", GUIStyle.none))
-            {
-                if (d.TaskIndex >= 0 && d.TaskIndex < restList.Count)
-                {
-                    RestEntry entry = restList[d.TaskIndex];
-                    if (entry != null && entry.HasCell) JumpCell(entry.Cell);
-                }
-            }
         }
 
         private void DrawBlockedHeaderRow(DispRow d, float contentW, float y, bool hover)
@@ -683,10 +773,6 @@ namespace ColonyTaskList
             GUI.Label(new Rect(38f, y + 7f, contentW - 174f, 20f), d.Left, blockedStyle);
             GUI.Label(new Rect(contentW - 122f, y + 8f, 114f, 18f), d.Right, groupCountStyle);
             Fill(new Rect(0f, y + d.Height - 1f, contentW, 1f), ColDivider);
-            if (GUI.Button(new Rect(0f, y, contentW, d.Height), "", GUIStyle.none))
-            {
-                pendingToggle = d.Key;
-            }
         }
 
         private void DrawGroupRow(DispRow d, float contentW, float y, bool hover)
@@ -697,10 +783,6 @@ namespace ColonyTaskList
             GUI.Label(new Rect(36f, y + 7f, contentW - 166f, 20f), d.Left, groupStyle);
             GUI.Label(new Rect(contentW - 126f, y + 8f, 118f, 18f), d.Right, groupCountStyle);
             Fill(new Rect(0f, y + d.Height - 1f, contentW, 1f), ColDivider);
-            if (GUI.Button(new Rect(0f, y, contentW, d.Height), "", GUIStyle.none))
-            {
-                pendingToggle = d.Key;
-            }
         }
 
         private void DrawTaskRow(TaskRow r, float contentW, float y, bool hover)
@@ -719,11 +801,6 @@ namespace ColonyTaskList
             GUI.Label(new Rect(40f, y + 22f, contentW - 148f, 18f), r.TargetName, subStyle);
             if (!string.IsNullOrEmpty(r.WorkerName))
                 GUI.Label(new Rect(contentW - 104f, y + 22f, 98f, 18f), r.WorkerName, workerStyle);
-            // 整行可点：直接点任务文字就跳到任务目标（不再需要单独的“定位”按钮）
-            if (GUI.Button(new Rect(0f, y, contentW, RowHeight - 1f), "", GUIStyle.none))
-            {
-                JumpTo(r);
-            }
             Fill(new Rect(0f, y + RowHeight - 1f, contentW, 1f), ColDivider);
         }
 

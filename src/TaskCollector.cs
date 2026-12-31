@@ -125,7 +125,9 @@ namespace ColonyTaskList
         {
             snapshotSucceeded.Clear();
             snapshotReachFailed.Clear();
-            precondIdCache.Clear();
+            // 1.0.10：不再每次刷新都清空 precondIdCache。
+            // Chore.id 是递增实例 ID、不会复用，任务的前置条件列表也不会变，所以跨刷新缓存是安全的；
+            // 之前开头的 Clear() 让下面的 4000 上限保护形同虚设、缓存完全失效，等于每秒全量重算。
             if (!ModConfig.EnableReachabilityCheck) return;
             HashSet<string> reachIds = GetReachPrecondIds();
             if (reachIds.Count == 0) return;
@@ -502,10 +504,25 @@ namespace ColonyTaskList
             return sb.ToString().Trim();
         }
 
+        // 1.0.10：ChoreType 是全局单例、生命周期永久，IsRest / IsReal 的判定结果永不改变。
+        // 用字典缓存判定结果，避免每条任务每次刷新都做 4-6 次字符串 IndexOf。
+        private static readonly Dictionary<ChoreType, bool> restCache = new Dictionary<ChoreType, bool>();
+        private static readonly Dictionary<ChoreType, bool> realCache = new Dictionary<ChoreType, bool>();
+
         // 休息/个人事务类任务
         private static bool IsRest(ChoreType type)
         {
             if (type == null) return false;
+            bool cached;
+            if (restCache.TryGetValue(type, out cached)) return cached;
+            bool result = ComputeRest(type);
+            if (restCache.Count > 512) restCache.Clear();
+            restCache[type] = result;
+            return result;
+        }
+
+        private static bool ComputeRest(ChoreType type)
+        {
             string id = type.Id ?? "";
             if (id.Length > 0 && RestIds.Contains(id)) return true;
             string name = type.Name ?? "";
@@ -518,6 +535,16 @@ namespace ColonyTaskList
         private static bool IsReal(ChoreType type)
         {
             if (type == null) return false;
+            bool cached;
+            if (realCache.TryGetValue(type, out cached)) return cached;
+            bool result = ComputeReal(type);
+            if (realCache.Count > 512) realCache.Clear();
+            realCache[type] = result;
+            return result;
+        }
+
+        private static bool ComputeReal(ChoreType type)
+        {
             string name = type.Name ?? "";
             string id = type.Id ?? "";
             if (name.Length == 0) return false;
