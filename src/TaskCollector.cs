@@ -404,9 +404,103 @@ namespace ColonyTaskList
                     }
                 }
             }
+
+            // 1.0.12：补上「待认领的搬运/送料任务」。FetchChore 存在 GlobalChoreProvider.fetchMap 里，不在 choreWorldMap 中，
+            // 以前只扫 choreWorldMap，导致拖一排砖块后每格的「为建造供应」完全不显示（材料送齐后游戏才生成「建造」WorkChore）。
+            GlobalChoreProvider gcp = GlobalChoreProvider.Instance;
+            if (gcp != null)
+            {
+                Dictionary<int, List<FetchChore>> fetchMap = null;
+                try { fetchMap = gcp.fetchMap; }
+                catch (Exception) { fetchMap = null; }
+                if (fetchMap != null)
+                {
+                    foreach (KeyValuePair<int, List<FetchChore>> kv in fetchMap)
+                    {
+                        List<FetchChore> list = kv.Value;
+                        if (list == null || list.Count == 0) continue;
+
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            FetchChore chore = list[i];
+                            if (chore == null || chore.isNull) continue;
+                            if (!pendingSeen.Add(chore)) continue;
+
+                            int choreId;
+                            try { choreId = chore.id; }
+                            catch (Exception) { choreId = -1; }
+                            if (choreId >= 0 && activeIds.Contains(choreId)) continue;
+
+                            ChoreType type = null;
+                            try { type = chore.choreType; }
+                            catch (Exception) { type = null; }
+                            if (IsRest(type)) continue;
+                            if (!IsReal(type)) continue;
+
+                            try
+                            {
+                                if (chore.driver != null) continue;
+                                if (chore.isComplete) continue;
+                            }
+                            catch (Exception) { continue; }
+
+                            // 目标取搬运目的地（工地/储物箱/机器）所在的格子与名称，用于显示与点击跳转
+                            GameObject destGo = null;
+                            int targetWorld = -1;
+                            try
+                            {
+                                Storage dest = chore.destination;
+                                if (dest != null)
+                                {
+                                    destGo = dest.gameObject;
+                                    if (destGo != null)
+                                    {
+                                        int cell = Grid.PosToCell(destGo);
+                                        if (Grid.IsValidCell(cell)) targetWorld = Grid.WorldIdx[cell];
+                                    }
+                                }
+                            }
+                            catch (Exception) { targetWorld = -1; }
+                            if (kv.Key != worldId && targetWorld != worldId) continue;
+
+                            bool valid;
+                            try { valid = chore.IsValid(); }
+                            catch (Exception) { valid = false; }
+
+                            Emit(rows, ref count, chore, null, false, destGo);
+                            TaskRow row = rows[count - 1];
+
+                            if (consumers.Count == 0)
+                            {
+                                row.Blocked = true;
+                                row.Reason = reasonNoDupe;
+                                continue;
+                            }
+                            if (!valid)
+                            {
+                                row.Blocked = true;
+                                row.Reason = reasonInvalid;
+                                continue;
+                            }
+                            if (!AnyPermitted(type, chore))
+                            {
+                                row.Blocked = true;
+                                row.Reason = reasonNoWorker;
+                                continue;
+                            }
+                            if (ModConfig.EnableReachabilityCheck && choreId >= 0
+                                && snapshotReachFailed.Contains(choreId) && !snapshotSucceeded.Contains(choreId))
+                            {
+                                row.Blocked = true;
+                                row.Reason = reasonUnreachable;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        private static void Emit(List<TaskRow> rows, ref int count, Chore chore, string worker, bool inProgress)
+        private static void Emit(List<TaskRow> rows, ref int count, Chore chore, string worker, bool inProgress, GameObject targetGo = null)
         {
             TaskRow row;
             if (count < rows.Count) row = rows[count];
@@ -452,7 +546,8 @@ namespace ColonyTaskList
 
             try
             {
-                GameObject go = chore.gameObject;
+                // 1.0.12：搬运类 FetchChore 的 chore.gameObject 不是工地/目标，改传 destination（目标 Storage）的物体
+                GameObject go = targetGo != null ? targetGo : chore.gameObject;
                 if (go != null)
                 {
                     string target = null;

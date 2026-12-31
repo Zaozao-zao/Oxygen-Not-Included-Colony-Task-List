@@ -2,6 +2,13 @@
 
 所有版本均为同一模组 `staticID: "ColonyTaskList"`；Steam 创意工坊条目与本地存档不受升级影响。
 
+## v1.0.12 — 2026-12-31
+
+- **修复搬运/送料任务不显示**：拖一排砖块后每格先产生的是「为建造供应」（`ChoreType.BuildFetch`）任务，但它是 `FetchChore`，存放在 `GlobalChoreProvider.fetchMap`（`Dictionary<int, List<FetchChore>>`）里，而旧版只遍历 `choreWorldMap`，所以待认领的搬运/送料任务全部看不见；只有材料送齐 + 无需挖掘后 `Constructable` 才生成「建造」`WorkChore`，这就是列表里只出现一个「建造 砖块」的原因。1.0.12 在 `CollectPending` 中追加遍历 `fetchMap`，过滤、去重、无法完成归类与 `choreWorldMap` 一致。
+- **搬运任务的目标**：`FetchChore.chore.gameObject` 不是工地，改取其 `destination`（目标 `Storage`）所在的物体作为名称/格子来源，`为建造供应` 行会显示对应建筑（如「砖块」）与坐标，点击同样跳转。
+- 现在列表中也会出现「运送」「储存材料」「为制造供应」「为操作供应」等搬运类分组的「即将进行」条目。
+- 封面版本标记更新为 v1.0.12；本机编译通过。
+
 ## v1.0.11 — 2026-12-31
 
 - **暂停刷新更合理**：v1.0.10 把暂停时的刷新间隔降到 5 秒，但暂停期间仍可取消/调整订单，恢复后也要等 5 秒才刷新。1.0.11 改为暂停时 **2 秒**一次，并在**暂停/恢复切换的瞬间立即刷新一次**（`lastPaused` 边沿检测）。

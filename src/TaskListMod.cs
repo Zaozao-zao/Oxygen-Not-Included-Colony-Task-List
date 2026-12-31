@@ -9,7 +9,7 @@ namespace ColonyTaskList
     /// <summary>全局配置：改快捷键、面板宽度、刷新间隔都在这里。</summary>
     public static class ModConfig
     {
-        public const string Version = "1.0.11";
+        public const string Version = "1.0.12";
 
         // 缺氧的 F1–F11 被原版概览页占用（F6 就是管道概览），所以用 Ctrl+T。
         public const KeyCode ToggleKey = KeyCode.T;

@@ -103,7 +103,7 @@
 
 1. 确认「模组」页里已勾选本模组并重启过游戏；
 2. 可能按到了 `Ctrl+T` 隐藏了——看屏幕左侧 `76px` 高度处的「任务列表」小按钮，点它即可重新打开；
-3. 打开 `%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Player.log`，搜索 `[ColonyTaskList]`，正常应看到 `v1.0.11 loaded.` 与 `overlay attached`。
+3. 打开 `%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Player.log`，搜索 `[ColonyTaskList]`，正常应看到 `v1.0.12 loaded.` 与 `overlay attached`。
 
 **Q：为什么有那么多“无法完成 / 无法到达”？**
 
@@ -179,7 +179,7 @@ ColonyTaskList/
 ├─ Build.ps1 / Build.cmd    一键构建（输出 build\ColonyTaskList 并自动安装）
 ├─ CHANGELOG.md             完整更新日志
 ├─ LICENSE                  MIT
-└─ release/ColonyTaskList-v1.0.11.zip  成品包（挂在 GitHub Release；v1.0.7 / v1.0.9 旧包保留）
+└─ release/ColonyTaskList-v1.0.12.zip  成品包（挂在 GitHub Release；v1.0.7 / v1.0.9 旧包保留）
 ```
 
 ### 实现原理（简版）
@@ -188,6 +188,7 @@ ColonyTaskList/
 - **进行中任务**：遍历 `Components.LiveMinionIdentities` → `ChoreDriver.GetCurrentChore()`。
 - **即将进行任务**：`GlobalChoreProvider.Instance.choreWorldMap` + 场景中全部 `ChoreProvider` 的 `choreWorldMap`（`Dictionary<int, List<Chore>>`），过滤掉已认领、已完成、非真实类型。
 - **优先级**：`Chore.masterPriority.priority_value / priority_class`；任务名取 `Chore.choreType.Name`，目标取 `Chore.gameObject` 的 `KSelectable.GetName()` 与 `Grid.PosToCell`。
+- **搬运任务采集**（1.0.12）：除各 `ChoreProvider.choreWorldMap` 外，还遍历 `GlobalChoreProvider.Instance.fetchMap`（`List<FetchChore>`）；目标名称/格子取 `FetchChore.destination.gameObject`。
 - **无法完成判定**：`Chore.IsValid()`（条件不满足）；`ChoreConsumer.IsPermittedOrEnabled(type, chore)`（无人可执行）；无存活复制人；**「无法到达」只读游戏自己的快照**——遍历每个 `ChoreConsumer` 的 `GetSuceededPreconditionContexts()` / `GetFailedPreconditionContexts()`，用 `failedPreconditionId` 取 `chore.GetPreconditions()[idx].condition.id`，命中 `ChorePreconditions.CanMoveTo*` 且没有任何复制人成功 → 判为无法到达。**不调用任何寻路 API**。
 - **点击穿透防护**：鼠标位于面板内（或刚在面板内按下/松开 0.25 秒内）时，在 `KInputHandler.HandleKeyDown/HandleKeyUp` 输入分发层直接吞掉 `MouseLeft / ShiftMouseLeft / MouseRight`，同时在 `PlayerController.OnKeyDown`、`InterfaceTool.OnKeyDown`、`SelectTool.OnLeftClickDown`、`DragTool.OnLeftClickDown` 多层兜底；滚轮缩放同理拦截 `CameraController.OnKeyDown` 的 `ZoomIn/ZoomOut`。
 - **界面**：Unity IMGUI，自绘半透明底 + 1px 边框；自绘滚动条与裁剪（`GUI.BeginClip`），行高/可视区裁剪绘制，`TaskRow`/`DispRow` 对象复用减少 GC。
@@ -208,7 +209,8 @@ ColonyTaskList/
 
 | 版本        | 主要内容                                      |
 | --------- | ----------------------------------------- |
-| **1.0.11** | 暂停时 2 秒刷新且暂停/恢复瞬间立即刷新；拖标题/滚动条/滚轮坐标统一为逻辑坐标（修复 1440p/4K 错位）；点击恢复「按下并在行内松开才触发」 |
+| **1.0.12** | 修复搬运/送料任务不显示：补采集 `GlobalChoreProvider.fetchMap` 的 `FetchChore`（为建造供应/运送/储存材料等），目标取目的地 Storage；拖一排砖块后每格任务可见 |
+| 1.0.11    | 暂停时 2 秒刷新且暂停/恢复瞬间立即刷新；拖标题/滚动条/滚轮坐标统一为逻辑坐标（修复 1440p/4K 错位）；点击恢复「按下并在行内松开才触发」 |
 | 1.0.10    | 性能微优化：去掉每行隐形按钮改手动命中、每帧只读一次鼠标坐标、缓存面板组件；`ChoreType` 与前置条件 ID 缓存跨刷新生效；暂停降频 |
 | 1.0.9     | 恢复「无法完成」原因：改用游戏自身前置条件快照判定「无法到达」（不再自己寻路）；加强点击防穿透（`KInputHandler`/`InterfaceTool` 拦截 + 0.25 秒点击闩锁） |
 | 1.0.8     | 性能修复：停用自算寻路；刷新 0.5→1 秒；缓存 `ChoreProvider` 与语言判断（修复大存档 8 FPS 卡顿） |
